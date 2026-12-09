@@ -95,7 +95,11 @@ def proposal(cls, rule, risk, loc, acct, calls, changes, flags=()):
 
 
 def pick_survivor(cands, loc, parent_id, contacts, cfg):
-    """Rank duplicate candidates by config survivor_priority; return (survivor, losers, tied)."""
+    """Rank duplicate candidates by config survivor_priority; return (survivor, losers, tied).
+
+    Tie-break (one deterministic rule): when every priority rule is equal, the LOWEST account_id
+    wins, whatever order the CRM returned the rows in. A tie is still flagged for a human.
+    """
     def score(a):
         mine = [c for c in contacts if c["account_id"] == a["account_id"]]
         parts = {
