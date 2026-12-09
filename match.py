@@ -80,7 +80,9 @@ def pick_survivor(cands, loc, parent_id, contacts, cfg):
             "more_contacts": len(mine),
         }
         return tuple(parts[p] for p in cfg["survivor_priority"])
-    ranked = sorted(cands, key=score, reverse=True)
+    # Lowest account_id first, then best score: a tie always resolves the same way on every run
+    # (and is still flagged for a human below).
+    ranked = sorted(sorted(cands, key=lambda a: a["account_id"]), key=score, reverse=True)
     tied = len(ranked) > 1 and score(ranked[0]) == score(ranked[1])
     return ranked[0], ranked[1:], tied
 
@@ -120,6 +122,31 @@ def new_account_body(loc, parent_id, cfg, note):
             "status": "Active", "note": note}
 
 
+def near_address(loc, accounts, exclude_ids, cfg):
+    """Safety net: same ZIP + city + state + house number and a very similar (not equal) street.
+
+    Catches spellings the normalizer does not know yet ("3313 Wilmington Pk" vs "Pike").
+    Returns [(account, similarity)]. Anything found here is evidence, not proof, so the
+    caller sends every proposal for the location to human review.
+    """
+    floor = cfg.get("near_address_min_similarity")
+    if not floor:
+        return []
+    out = []
+    for a in accounts:
+        if a["account_id"] in exclude_ids or a["chow_current_account"]:
+            continue
+        if not same_place(loc, a, ["city", "state", "zip"]) or same_place(loc, a, ["street"]):
+            continue
+        web_st, crm_st = norm_street(loc["street"]), norm_street(a["billing_street"])
+        if web_st.split()[:1] != crm_st.split()[:1]:
+            continue  # different house number = different building (e.g. 1120 vs 1102 Main St)
+        sim = SequenceMatcher(None, web_st, crm_st).ratio()
+        if sim >= floor:
+            out.append((a, sim))
+    return out
+
+
 def classify_location(loc, accounts, contacts, parent_id, cfg):
     """Return (proposals, confident_match_or_None, matched_account_ids) for one website location."""
     # Old accounts already CHOW-linked to a newer record are history, not candidates.
@@ -129,6 +156,12 @@ def classify_location(loc, accounts, contacts, parent_id, cfg):
         cands = [a for a in accounts if po_box_match(loc, a)]
         if cands:
             flags.append("CRM billing street is a PO Box; matched on exact name + city + state + ZIP")
+    near = near_address(loc, accounts, {a["account_id"] for a in cands}, cfg)
+    for a, sim in near:
+        flags.append(f"Near-address match: {a['name']} ({a['account_id']}) street "
+                     f"'{a['billing_street']}' vs website '{loc['street']}' (similarity {sim:.2f}); human check")
+    cands += [a for a, _ in near]
+    review = bool(near)
     if not cands:
         decoys = [f"{a['name']} ({a['billing_city']}, {a['billing_state']})" for a in accounts
                   if norm_text(a["name"]) == norm_text(loc["name"])]
@@ -145,7 +178,8 @@ def classify_location(loc, accounts, contacts, parent_id, cfg):
 
     survivor, losers, tied = pick_survivor(cands, loc, parent_id, contacts, cfg)
     if tied:
-        flags.append("Duplicate survivor was a tie on every priority rule; pick checked by a human")
+        flags.append("Duplicate survivor was a tie on every priority rule (lowest account_id kept); pick checked by a human")
+    review = review or tied
     out = []
     for lo in losers:
         if lo["duplicate_of_account"] == survivor["account_id"]:
@@ -159,9 +193,9 @@ def classify_location(loc, accounts, contacts, parent_id, cfg):
         body = {"duplicate_of_account": survivor["account_id"], "status": "Inactive",
                 "note": f"Duplicate of {survivor['account_id']} ({loc['name']}), same address."}
         same_parent = lo["parent_id"] == survivor["parent_id"]
-        out.append(proposal("needs_review" if tied else "duplicate",
+        out.append(proposal("needs_review" if review else "duplicate",
                             "Same street/city/state as surviving account; set duplicate_of_account + Inactive",
-                            5 if tied else (2 if same_parent else 3), loc, lo,
+                            5 if review else (2 if same_parent else 3), loc, lo,
                             [{"method": "PATCH", "path": f"/accounts/{lo['account_id']}", "body": body}],
                             diff(lo, body), lo_flags))
 
@@ -173,7 +207,7 @@ def classify_location(loc, accounts, contacts, parent_id, cfg):
                  {"method": "PATCH", "path": f"/accounts/{survivor['account_id']}", "body": {"chow_current_account": CREATE_ID}}]
         changes = [{"field": f"NEW.{k}", "before": None, "after": v} for k, v in body.items()]
         changes.append({"field": "OLD.chow_current_account", "before": survivor["chow_current_account"], "after": CREATE_ID})
-        out.append(proposal("needs_fix", f"CHOW SOP: wrong parent ({survivor['parent_name'] or 'none'}) AND revenue {survivor['lifetime_revenue']} > 0 AND AR {survivor['outstanding_ar']} > 0 -> keep old, create new, link", 4, loc, survivor, calls, changes, flags))
+        out.append(proposal("needs_review" if review else "needs_fix", f"CHOW SOP: wrong parent ({survivor['parent_name'] or 'none'}) AND revenue {survivor['lifetime_revenue']} > 0 AND AR {survivor['outstanding_ar']} > 0 -> keep old, create new, link", 5 if review else 4, loc, survivor, calls, changes, flags))
     elif wrong_parent or fixes:
         body = dict(fixes)
         rule = []
@@ -183,10 +217,10 @@ def classify_location(loc, accounts, contacts, parent_id, cfg):
         if fixes:
             rule.append(f"Website is source of truth for {', '.join(fixes)}")
         sim = SequenceMatcher(None, norm_text(survivor["name"]), norm_text(loc["name"])).ratio()
-        risk = 5 if tied else 3 if wrong_parent else (1 if sim >= 0.8 or "name" not in fixes else 2)
+        risk = 5 if review else 3 if wrong_parent else (1 if sim >= 0.8 or "name" not in fixes else 2)
         if "name" in fixes and sim < 0.5:
             flags.append(f"Large rename (name similarity {sim:.2f}); address match is the proof")
-        out.append(proposal("needs_review" if tied else "needs_fix", "; ".join(rule), risk, loc, survivor,
+        out.append(proposal("needs_review" if review else "needs_fix", "; ".join(rule), risk, loc, survivor,
                             [{"method": "PATCH", "path": f"/accounts/{survivor['account_id']}", "body": body}],
                             diff(survivor, body), flags))
     confident = None if (wrong_parent or fixes) else {

@@ -16,6 +16,10 @@ bellhaven_parent_name: "Bellhaven Senior Living (Parent Account)"
 match_on: [street, city, state]          # ZIP is checked separately below
 # If street, city and state agree but ZIP differs, treat as "same building, ZIP typo"
 allow_zip_mismatch_as_fix: true
+# Safety net for spellings the normalizer does not know ("Pk" vs "Pike"): an account with
+# the same ZIP, city and state whose normalized street is at least this similar is pulled
+# in as a candidate, and every proposal for that location goes to human review.
+near_address_min_similarity: 0.85
 # A billing street that is a PO Box can still be the same facility if name, city,
 # state and ZIP all agree exactly (billing addresses are often PO Boxes)
 accept_po_box_when_name_city_zip_match: true

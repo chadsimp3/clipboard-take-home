@@ -69,6 +69,7 @@ STREET_WORDS = {
     "lane": "ln", "court": "ct", "place": "pl", "parkway": "pkwy", "highway": "hwy",
     "north": "n", "south": "s", "east": "e", "west": "w", "circle": "cir",
     "terrace": "ter", "northwest": "nw", "northeast": "ne", "southwest": "sw", "southeast": "se", "trail": "trl", "suite": "ste",
+    "pike": "pk", "turnpike": "tpke",
 }
 
 

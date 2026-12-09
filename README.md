@@ -40,8 +40,9 @@ and records `approve` (or `approve_MISMATCH`) in `decisions.db`. Reject and Esca
 
 ## How matching works
 1. Same building = normalized **street + city + state** agree (`St`=`Street`, `NW`=`Northwest`, case, punctuation). Name is evidence, never proof. Same-name accounts in other cities are left alone.
+   Safety net: an account with the same ZIP, city, state and house number whose street is at least 85% similar (`near_address_min_similarity`) is pulled in too, and every proposal for that location goes to `needs_review` (this is how "3313 Wilmington Pk" vs "Pike" is caught even without the Pike/Pk rule).
 2. ZIP differs but street/city/state agree -> ZIP fix. A PO Box billing street counts only if name, city, state and ZIP all match exactly.
-3. Several accounts at one address -> pick a survivor by `survivor_priority`; the rest get `duplicate_of_account` + `Inactive`. Ties go to `needs_review`.
+3. Several accounts at one address -> pick a survivor by `survivor_priority`; the rest get `duplicate_of_account` + `Inactive`. Ties keep the lowest `account_id` (so every run picks the same one) and go to `needs_review`.
 4. Survivor under the wrong parent -> **CHOW SOP**: if `lifetime_revenue > 0` AND `outstanding_ar > 0`, leave the old account untouched, create a new one under Bellhaven and set the old one's `chow_current_account`; otherwise re-parent directly.
 5. Website is the source of truth for name, ZIP and (single-offering) care type.
 6. No account at the address -> create under Bellhaven.
