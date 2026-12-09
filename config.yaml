@@ -23,6 +23,13 @@ near_address_min_similarity: 0.85
 # A billing street that is a PO Box can still be the same facility if name, city,
 # state and ZIP all agree exactly (billing addresses are often PO Boxes)
 accept_po_box_when_name_city_zip_match: true
+# Website pages that count as the directory. A location found only on the homepage gets an
+# extra evidence flag listing what else backs it (name, address, administrator contact).
+directory_path_prefix: "/communities"
+# Phone policy: the website phone is shown in the evidence panel but is NEVER written and never
+# used to match. The brief's scrape list is name, address, city, state, zip and care offerings,
+# and in the saved Dec 8 data 24 of the 37 exact-address pairs have different phones (CRM
+# phones are often a corporate or old line), so overwriting would churn the CRM on weak ground.
 # Propose care_type fixes only when the website lists exactly one offering
 fix_care_type_single_offering: true
 

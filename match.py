@@ -45,14 +45,43 @@ def evidence(loc, acct):
     ev = {}
     if loc:
         ev["website"] = {k: loc[k] for k in
-                         ("name", "street", "city", "state", "zip", "care_offerings", "administrator", "url")}
+                         ("name", "street", "city", "state", "zip", "care_offerings", "administrator", "phone",
+                          "found_on", "url") if k in loc}
     if acct:
         ev["crm"] = {k: acct[k] for k in
                      ("account_id", "name", "parent_name", "billing_street", "billing_city",
-                      "billing_state", "billing_zip", "care_type", "status",
+                      "billing_state", "billing_zip", "phone", "care_type", "status",
                       "lifetime_revenue", "outstanding_ar", "chow_current_account",
                       "duplicate_of_account", "note")}
     return ev
+
+
+def homepage_only_flags(loc, acct, contacts, cfg):
+    """A location linked only from the homepage (no directory page) is weaker evidence; say what backs it.
+
+    Read from the saved data only. The website's own "N communities" claim is not stored, so it is
+    not used. Phone is shown for the reviewer but is never used to decide and never written
+    (the brief's scrape list is name, address, city, state, zip, care offerings).
+    """
+    prefix = cfg["directory_path_prefix"]
+    if any(str(p).startswith(prefix) for p in loc.get("found_on", [prefix])):
+        return []
+    admin = norm_text(loc.get("administrator", ""))
+    admin_contact = [c for c in contacts if c["account_id"] == acct["account_id"] and c["is_active"]
+                     and admin and norm_text(c["name"]) == admin]
+    got = []
+    got.append("exact same name" if norm_text(loc["name"]) == norm_text(acct["name"])
+               else f"name differs: website '{loc['name']}' vs CRM '{acct['name']}'")
+    got.append("exact same street, city, state and ZIP" if same_place(loc, acct, ["street", "city", "state", "zip"])
+               else "street/city/state match but ZIP differs")
+    got.append(f"its own detail page ({loc['url'].rsplit('/', 1)[-1]}) with address, care offerings and administrator"
+               if loc.get("url") and loc.get("administrator") else "no detail page fields")
+    got.append(f"the site administrator {loc['administrator']} is an active contact on the CRM account"
+               if admin_contact else "the site administrator is not an active contact on the CRM account")
+    got.append(f"phone: website {loc.get('phone') or 'n/a'} vs CRM {acct.get('phone') or 'n/a'} "
+               "(shown only; phone is not used to match and is not overwritten)")
+    return [f"Listed on the homepage only ({', '.join(loc['found_on'])}), not on any directory page. Backed by: "
+            + "; ".join(got)]
 
 
 GUARD_FIELDS = ("parent_id", "status", "chow_current_account", "duplicate_of_account")
@@ -207,6 +236,7 @@ def classify_location(loc, accounts, contacts, parent_id, cfg):
                          [{"field": k, "before": None, "after": v} for k, v in body.items()], flags)], None, set()
 
     survivor, losers, tied = pick_survivor(cands, loc, parent_id, contacts, cfg)
+    flags += homepage_only_flags(loc, survivor, contacts, cfg)
     if tied:
         flags.append("Duplicate survivor was a tie on every priority rule (lowest account_id kept); pick checked by a human")
     review = review or tied

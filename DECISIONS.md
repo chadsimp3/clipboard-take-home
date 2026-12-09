@@ -13,7 +13,11 @@ Each call lists the evidence from the Dec 8 snapshot, what the pipeline proposes
 reasoning. The decision itself is mine to make in the review app.
 
 ### 1. Findlay: homepage-only location with no parent
-- Evidence: "Bellhaven Meadows of Findlay" is linked only from the homepage "New this year" notice (the homepage says 35 communities, the directory 34). The CRM account `001UKEFGADQ8YCZ4YM` is at the same address with **no parent**. Revenue 22,000, AR 0. The site administrator, Sam Pruitt, is a contact on it.
+- Evidence (all from the saved Dec 8 data):
+  - Website: "Bellhaven Meadows of Findlay", 1800 N Blanchard St, Findlay OH 45840, Assisted Living + Memory Support, administrator Sam Pruitt. It is linked only from the homepage (`found_on: ["/"]`); the other 34 locations are all on directory pages. It has its own detail page with every field.
+  - CRM `001UKEFGADQ8YCZ4YM`: exact same name and address, **no parent**, Active, revenue 22,000, AR 0. Sam Pruitt is an active Administrator contact on it. No other account exists at that address.
+  - Phone differs: website (231) 533-2969 against CRM (330) 975-2492. Phone is deliberately not part of the fix: the brief's scrape list is name, address, city, state, zip and care offerings, the pipeline never writes phone for any account, and in the saved data 24 of the 37 exact-address website/CRM pairs have different phones (only 13 agree). Both numbers are shown in the evidence panel.
+  - Not in the saved data: the homepage's own "35 communities" wording. The 34 directory + 1 homepage-only split is what the crawl recorded.
 - Proposal `81a176ee3b36`: re-parent directly under Bellhaven. AR is 0, so the CHOW SOP does not apply.
 - Reasoning: the website is the source of truth and lists it, so it is a real location.
 - Chad's call: COUNT as Bellhaven and move it under the Bellhaven parent. The homepage-only listing is weaker evidence than a directory listing, so it is flagged here.

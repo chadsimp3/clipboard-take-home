@@ -55,7 +55,7 @@ Notes are appended (`old note | new note`), never overwritten.
 2. ZIP differs but street/city/state agree -> ZIP fix. A PO Box billing street counts only if name, city, state and ZIP all match exactly.
 3. Several accounts at one address -> pick a survivor by `survivor_priority`; the rest get `duplicate_of_account` + `Inactive`. Ties keep the lowest `account_id` (so every run picks the same one) and go to `needs_review`.
 4. Survivor under the wrong parent -> **CHOW SOP**: if `lifetime_revenue > 0` AND `outstanding_ar > 0`, leave the old account untouched, create a new one under Bellhaven and set the old one's `chow_current_account`; otherwise re-parent directly.
-5. Website is the source of truth for name, ZIP and (single-offering) care type.
+5. Website is the source of truth for name, ZIP and (single-offering) care type. Phone, administrator and which pages list the location are evidence only: phone is shown next to the CRM phone but is never matched on or written (the brief's scrape list excludes it, and only 13 of 37 exact-address pairs agree). A location listed on the homepage only gets an extra flag saying what backs it (exact name, address, detail page, administrator as an active contact).
 6. No account at the address -> create under Bellhaven.
 7. Bellhaven children not on the site -> if exactly one Active account under another parent sits at the same address (and is not itself a duplicate or CHOW-linked), link to it: with revenue AND AR > 0 only `chow_current_account` is set on the old account (the brief's SOP: the facility's account under the correct parent already exists, so no second one is created); otherwise mark it duplicate. None or several -> `Needs Review` + note, because we won't guess a parent. The proposal lists the evidence for the sale and says it is inferred from the address.
 
@@ -65,5 +65,6 @@ Notes are appended (`old note | new note`), never overwritten.
 - After writes land, the data itself no longer triggers the rule (already re-parented, already marked duplicate, already CHOW-linked), so a fresh run is empty too. `tests/test_rerun.py` checks both.
 
 ## Known limits
+- A not-on-site account that has no revenue or no AR and another owner's account at its address is marked `duplicate_of_account` + Inactive, which treats a sale as a duplicate. No account in the Dec 8 data takes this path (Sandusky has both revenue and AR, so it takes the CHOW link).
 - Decisions are shared through a committed JSON file. With several reviewers or a hosted app, a shared database would replace it.
 - If a two-call CHOW proposal fails between the POST and the PATCH, it is recorded as `failed` with the error and is never retried; finish it by hand (the new account id is in the error/read-back).
