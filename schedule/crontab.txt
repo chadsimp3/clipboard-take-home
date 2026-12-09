@@ -1,3 +1,9 @@
-# Run every day at 6:00 AM Eastern (server clock in America/New_York). Read-only steps only.
+# The cron entry I would use for the daily run. It is NOT installed on any machine;
+# the brief only asks for the configuration. Replace /ABSOLUTE/PATH/TO/REPO before installing.
+#
+# 6:00 AM Eastern every day, all year (CRON_TZ is honored by cronie, e.g. Fedora/RHEL/Arch;
+# on Debian/Ubuntu cron, set the server clock to America/New_York instead and drop CRON_TZ).
+# Read-only steps only (scrape, CRM GET pull, match, summary); writes need a person in the
+# review app. run_daily.sh creates logs/ and restores past decisions from state/decisions.json.
 CRON_TZ=America/New_York
-0 6 * * * cd /path/to/clipboard-take-home && ./run_daily.sh >> logs/daily.log 2>&1
+0 6 * * * cd /ABSOLUTE/PATH/TO/REPO && ./run_daily.sh >> logs/daily.log 2>&1

@@ -1,9 +1,14 @@
-# Daily read-only run: scrape, snapshot, match, summary. Not live.
-# The token comes from a repository secret named CLIPBOARD_TOKEN; it is never in the repo.
+# Daily read-only run: scrape, CRM snapshot (GET only), match, summary. Not live: the brief only
+# asks for the schedule configuration. The token comes from a repository secret named
+# CLIPBOARD_TOKEN; it is never in the repo.
+#
+# Memory between runs: reviewer decisions are made locally in the review app, which keeps
+# state/decisions.json up to date. Commit that file after a review session; this job loads it
+# into a fresh decisions.db (run_daily.sh), so nothing already decided is proposed again.
 name: daily-bellhaven-reconcile
 on:
   schedule:
-    - cron: "0 11 * * *"   # 11:00 UTC = 6:00 AM Eastern (standard time)
+    - cron: "0 11 * * *"   # 11:00 UTC = 6:00 AM Eastern in winter (EST), 7:00 AM in summer (EDT)
   workflow_dispatch: {}
 jobs:
   reconcile:
@@ -14,11 +19,18 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: PY=python ./run_daily.sh
+      - name: Offline tests (no network, no writes)
+        run: python -m unittest discover -s tests
+        env:
+          ENABLE_WRITES: "0"
+      - name: Daily pipeline (read-only)
+        run: PY=python ./run_daily.sh
         env:
           CLIPBOARD_TOKEN: ${{ secrets.CLIPBOARD_TOKEN }}
           ENABLE_WRITES: "0"
       - uses: actions/upload-artifact@v4
         with:
           name: proposals
-          path: out/
+          path: |
+            out/
+            logs/

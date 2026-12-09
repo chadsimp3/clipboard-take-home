@@ -97,3 +97,41 @@ def record(db, proposal_id, decision, reviewer="Chad Simpson", result="", propos
                (proposal_id, decision, reviewer, _now(), result,
                 json.dumps(proposal) if proposal is not None else ""))
     db.commit()
+
+
+def export_json(db, path):
+    """Write every decision to a JSON file (committed to git so the daily job remembers)."""
+    from pathlib import Path
+    data = [dict(r, proposal=r["proposal"]) for r in sorted(rows(db), key=lambda r: r["proposal_id"])]
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"decisions": data}, indent=1, sort_keys=True), encoding="utf-8")
+    return len(data)
+
+
+def import_json(db, path):
+    """Load decisions from an export. Rows already in the database win. Returns rows added."""
+    from pathlib import Path
+    path = Path(path)
+    if not path.exists():
+        return 0
+    added = 0
+    for r in json.loads(path.read_text(encoding="utf-8"))["decisions"]:
+        cur = db.execute("INSERT OR IGNORE INTO decisions VALUES (?,?,?,?,?,?)",
+                         (r["proposal_id"], r["decision"], r["reviewer"], r["decided_at"], r["result"],
+                          json.dumps(r["proposal"]) if r.get("proposal") is not None else ""))
+        added += cur.rowcount
+    db.commit()
+    return added
+
+
+if __name__ == "__main__":
+    import sys
+    EXPORT = ROOT / "state" / "decisions.json"
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "import":
+        print(f"Imported {import_json(connect(), EXPORT)} decision(s) from {EXPORT.relative_to(ROOT)}")
+    elif cmd == "export":
+        print(f"Exported {export_json(connect(), EXPORT)} decision(s) to {EXPORT.relative_to(ROOT)}")
+    else:
+        sys.exit("usage: python decisions.py import|export")

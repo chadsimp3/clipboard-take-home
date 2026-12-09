@@ -5,4 +5,5 @@ __pycache__/
 data/
 out/
 decisions.db
+logs/*.log
 scratch/

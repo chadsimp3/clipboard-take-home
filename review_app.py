@@ -24,6 +24,7 @@ app = Flask(__name__)
 # Overridable for tests (they point these at a temp folder and a fake CRM).
 PROPOSALS_PATH = ROOT / "out" / "proposals.json"
 DB_PATH = None                      # None = config decisions_db
+EXPORT_PATH = ROOT / "state" / "decisions.json"   # committed to git; the daily job restores from it
 make_crm = lambda: CRM(load_config())  # noqa: E731
 CHOICES = ("approve", "reject", "escalate")
 ATTENTION = ("pending", "failed", "approve_MISMATCH")
@@ -103,6 +104,11 @@ def index():
         done=[r for r in rows if r["decision"] in ("approve", "reject")])
 
 
+def export(con):
+    """Keep state/decisions.json in step with the database after every decision."""
+    decisions.export_json(con, EXPORT_PATH)
+
+
 def note(code, text):
     """A small page with an HTTP status (409 already decided, 404 unknown, 400 bad input)."""
     return render_template_string(NOTE, code=code, text=text), code
@@ -130,6 +136,7 @@ def decide():
     if choice != "approve":
         if not decisions.claim(con, pid, choice, prop):
             return note(409, "Someone decided this a moment ago. Nothing done.")
+        export(con)
         return redirect(f"/?msg={choice}d {prop['title']}")
 
     if not writes_enabled():
@@ -140,9 +147,11 @@ def decide():
         checks = apply_proposal(make_crm(), prop)
     except Exception as exc:  # noqa: BLE001 - every failure must be recorded, never retried blindly
         decisions.finish(con, pid, "failed", json.dumps({"error": f"{type(exc).__name__}: {exc}"}))
+        export(con)
         return redirect(f"/?msg=FAILED (recorded, see Needs attention): {prop['title']}")
     ok = all(c["ok"] for c in checks)
     decisions.finish(con, pid, "approve" if ok else "approve_MISMATCH", json.dumps(checks))
+    export(con)
     return redirect(f"/?msg={'Verified' if ok else 'READ-BACK MISMATCH'}: {prop['title']}")
 
 

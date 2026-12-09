@@ -57,7 +57,8 @@ class Env:
         self.snap = json.loads((d / "crm_latest.json").read_text())
         self.crm = FakeCRM(self.snap)
         self.saved = (review_app.PROPOSALS_PATH, review_app.DB_PATH, review_app.make_crm,
-                      review_app.writes_enabled)
+                      review_app.writes_enabled, review_app.EXPORT_PATH)
+        review_app.EXPORT_PATH = d / "state" / "decisions.json"
         review_app.PROPOSALS_PATH = d / "proposals.json"
         review_app.DB_PATH = d / "decisions.db"
         review_app.make_crm = crm_factory or (lambda: self.crm)
@@ -75,7 +76,7 @@ class Env:
 
     def close(self):
         (review_app.PROPOSALS_PATH, review_app.DB_PATH, review_app.make_crm,
-         review_app.writes_enabled) = self.saved
+         review_app.writes_enabled, review_app.EXPORT_PATH) = self.saved
         self.tmp.cleanup()
 
 

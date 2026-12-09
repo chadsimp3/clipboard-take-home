@@ -12,12 +12,13 @@ A person approves every change; nothing writes without approval.
 | `crm_pull.py` | GET all accounts + contacts (paginated) -> `data/crm_snapshot_<time>.json` and `data/crm_latest.json` |
 | `match.py` | match and classify -> `out/proposals.json` (skips anything already decided) |
 | `summary.py` | `out/summary.md`: counts, proposals safest -> riskiest, oddities |
-| `decisions.py` | SQLite `decisions.db`: approve / reject / escalate per proposal id |
+| `decisions.py` | SQLite `decisions.db`: one row per proposal id (pending / approve / approve_MISMATCH / failed / reject / escalate). `python decisions.py export|import` syncs it with `state/decisions.json` |
 | `apply.py` | run one approved proposal's API calls, then read each field back |
 | `review_app.py` | local Flask review queue with Approve / Reject / Escalate |
 | `fakecrm.py` | in-memory CRM used by tests and the scoreboard projection (never the network) |
 | `tests/` | offline tests: matching (`test_matching.py`), write-path safety (`test_write_path.py`), rerun proof (`test_rerun.py`). Run all: `.venv/bin/python -m unittest discover -s tests` |
-| `run_daily.sh`, `schedule/`, `.github/workflows/daily.yml` | daily schedule (read-only steps) |
+| `run_daily.sh`, `schedule/crontab.txt`, `.github/workflows/daily.yml` | daily schedule (read-only steps); restores decisions from `state/decisions.json` first |
+| `state/decisions.json` | every decision, exported by the review app after each click; commit it so the daily job remembers |
 
 ## Setup
 ```bash
@@ -58,8 +59,9 @@ Notes are appended (`old note | new note`), never overwritten.
 
 ## Rerun safety
 - Proposal ids are a hash of (class, account, location, exact API calls), so the same item gets the same id every run, and decided ids are skipped.
+- Decisions persist across machines: the review app rewrites `state/decisions.json` after every decision, and `run_daily.sh` loads it into `decisions.db` before matching. Commit the file after a review session and the GitHub Actions runner (which starts empty) skips everything already decided.
 - After writes land, the data itself no longer triggers the rule (already re-parented, already marked duplicate, already CHOW-linked), so a fresh run is empty too. `tests/test_rerun.py` checks both.
 
 ## Known limits
-- `decisions.db` is local. A hosted daily run would keep it in a shared database.
+- Decisions are shared through a committed JSON file. With several reviewers or a hosted app, a shared database would replace it.
 - If a two-call CHOW proposal fails between the POST and the PATCH, it is recorded as `failed` with the error and is never retried; finish it by hand (the new account id is in the error/read-back).
