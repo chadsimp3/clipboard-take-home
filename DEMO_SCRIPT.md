@@ -8,6 +8,13 @@
 3. Choose your two items in advance.
    - **Approve:** a risk-1 fix, such as the Portsmouth ZIP fix (`34b5e495076a`, ZIP 45626 to 45662) or the Dayton rename (`f93e85142c10`).
    - **Reject:** one you actually disagree with, after settling the calls in `DECISIONS.md`. A rejection is final for that exact proposal.
+   - **Recommendation for Chad to confirm (not decided):** reject `048341da1429`, the rename of "Sunny Acres Retirement Home" (`0017MN2JYAJBDS8WQZ`, Portage MI) to "Bellhaven Willow Creek". It is the weakest-evidenced proposal in the queue and it is not one of the 9 calls in `DECISIONS.md`:
+     - The only proof is the address. Name similarity is 0.24 and the flag says "address match is the proof".
+     - The CRM phone (216) 898-7925 differs from the website's (419) 394-5494.
+     - The account has no contacts, and the website administrator, Walt Mabry, is not a contact in the CRM (of the 8 rename proposals it is the only one whose account has no contacts at all, and the other two large renames, Riverbend and Chesterton, both have the administrator as a contact).
+     - Honest reason to say on camera: "the address matches, but nothing else does: a different name, a different phone, no contacts and no administrator, so I want a person to confirm this really is the same facility before the name is overwritten."
+     - The one thing that points the other way, so say it if you are asked: the CRM street is "8060 Willow Creek Lane", which fits the new name.
+     - Cost: the old name stays in the CRM and the pipeline will not re-propose it, so that is 1 of 28 left undone in the end state. If you would rather lose nothing, reject whichever item you honestly disagree with after reading its evidence.
 4. Open the CRM browser on the account you will approve, so the "before" value is on screen.
 
 ## Script (about 2:00)
