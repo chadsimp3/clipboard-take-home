@@ -64,4 +64,9 @@ care_type_map:
   "Memory Support": "Memory Care"
   "Short-Term Rehabilitation & Nursing": "Skilled Nursing"
 
+# Review-queue order: proposals listed here are shown first, in this order; the rest keep the
+# normal order (risk, class, title). Ids only; reordering never changes a proposal.
+# 34b5e495076a = Bellhaven of Portsmouth, ZIP fix 45626 -> 45662 (the easiest item to approve first).
+pin_first: ["34b5e495076a"]
+
 decisions_db: decisions.db

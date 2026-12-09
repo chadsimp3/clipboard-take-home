@@ -372,6 +372,19 @@ def classify_not_on_site(acct, accounts, parent_id, cfg, contacts=()):
                     diff(acct, body), flags)
 
 
+def order_proposals(proposals, decided, cfg):
+    """Review-queue order: undecided proposals sorted by (risk, class, title), then config pin_first.
+
+    `pin_first` is an explicit list of proposal ids to show at the top, in the order listed.
+    It only reorders; it never changes an id, a class, a risk or an API call.
+    """
+    ordered = sorted((p for p in proposals if p["proposal_id"] not in decided),
+                     key=lambda p: (p["risk"], p["class"], p["title"]))
+    pins = list(cfg.get("pin_first") or [])
+    front = [p for pin in pins for p in ordered if p["proposal_id"] == pin]
+    return front + [p for p in ordered if p["proposal_id"] not in pins]
+
+
 def build(cfg, decided=frozenset(), data_dir=ROOT / "data"):
     """Run all matching; return the report dict (proposals minus already-decided ones)."""
     web, accounts, contacts = load_inputs(Path(data_dir))
@@ -393,8 +406,7 @@ def build(cfg, decided=frozenset(), data_dir=ROOT / "data"):
     for p in proposals:
         for c in p["api_calls"]:
             check_write(c["method"], c["body"])   # fail the run, not the reviewer, on a bad rule
-    open_props = sorted((p for p in proposals if p["proposal_id"] not in decided),
-                        key=lambda p: (p["risk"], p["class"], p["title"]))
+    open_props = order_proposals(proposals, decided, cfg)
     counts = {c: sum(p["class"] == c for p in open_props) for c in
               ("needs_fix", "create", "duplicate", "not_on_site", "needs_review")}
     return {
