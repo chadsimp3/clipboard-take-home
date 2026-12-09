@@ -15,6 +15,7 @@ rollback: JSON list of the pre-write values of exactly the fields an Approve wri
 record id, saved BEFORE the first write so the decision can undo it (apply.rollback_payload).
 Empty for reject / escalate and for anything that stopped before writing.
 """
+import atexit
 import json
 import sqlite3
 from datetime import datetime
@@ -28,10 +29,70 @@ _BASE = ", ".join(BASE_COLUMNS)
 _BASE_Q = ", ".join("?" * len(BASE_COLUMNS))
 
 
+_OPEN_CONNECTIONS = []      # every connection from connect() that has not been closed yet
+_FLASK_HOOKED = set()
+
+
+class _TrackedConnection(sqlite3.Connection):
+    """sqlite3 connection that removes itself from _OPEN_CONNECTIONS when closed."""
+
+    def close(self):
+        try:
+            _OPEN_CONNECTIONS.remove(self)
+        except ValueError:
+            pass
+        super().close()
+
+
+def close_open_connections():
+    """Close every decisions connection still open (tests call this before deleting temp folders;
+    Windows refuses to delete a file that sqlite still holds open: WinError 32). Returns the count."""
+    n = 0
+    for con in list(_OPEN_CONNECTIONS):
+        con.close()
+        n += 1
+    return n
+
+
+def _flask_close_on_teardown(db):
+    """Inside a Flask app context (the review app opens one connection per request and never closes
+    it), close that connection when the context ends. Uses the appcontext_tearing_down signal, so
+    review_app.py itself is not changed."""
+    try:
+        from flask import g, has_app_context
+        from flask.signals import appcontext_tearing_down
+    except ImportError:
+        return
+    if not has_app_context():
+        return
+    lst = g.__dict__.setdefault("_decisions_conns", [])
+    lst.append(db)
+    key = id(appcontext_tearing_down)
+    if key in _FLASK_HOOKED:
+        return
+
+    def _close(sender, **kwargs):
+        for con in g.__dict__.get("_decisions_conns", []):
+            con.close()
+
+    appcontext_tearing_down.connect(_close, weak=False)
+    _FLASK_HOOKED.add(key)
+
+
+atexit.register(close_open_connections)   # anything still open at exit is closed before GC warns
+
+
 def connect(path=None):
-    """Open (and create or upgrade if needed) the decisions database."""
+    """Open (and create or upgrade if needed) the decisions database.
+
+    The connection is tracked so close_open_connections() can close it, and it is closed
+    automatically at the end of a Flask request (see _flask_close_on_teardown).
+    """
     from common import load_config
-    db = sqlite3.connect(path or ROOT / load_config()["decisions_db"], timeout=10)
+    db = sqlite3.connect(path or ROOT / load_config()["decisions_db"], timeout=10,
+                         factory=_TrackedConnection)
+    _OPEN_CONNECTIONS.append(db)
+    _flask_close_on_teardown(db)
     db.execute("""CREATE TABLE IF NOT EXISTS decisions (
         proposal_id TEXT PRIMARY KEY, decision TEXT, reviewer TEXT,
         decided_at TEXT, result TEXT)""")
@@ -158,9 +219,14 @@ if __name__ == "__main__":
     import sys
     EXPORT = ROOT / "state" / "decisions.json"
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "import":
-        print(f"Imported {import_json(connect(), EXPORT)} decision(s) from {EXPORT.relative_to(ROOT)}")
-    elif cmd == "export":
-        print(f"Exported {export_json(connect(), EXPORT)} decision(s) to {EXPORT.relative_to(ROOT)}")
+    if cmd in ("import", "export"):
+        db = connect()
+        try:
+            if cmd == "import":
+                print(f"Imported {import_json(db, EXPORT)} decision(s) from {EXPORT.relative_to(ROOT)}")
+            else:
+                print(f"Exported {export_json(db, EXPORT)} decision(s) to {EXPORT.relative_to(ROOT)}")
+        finally:
+            db.close()
     else:
         sys.exit("usage: python decisions.py import|export")

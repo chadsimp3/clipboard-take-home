@@ -67,8 +67,18 @@
 - Bellhaven Terrace of Akron = Bellhaven Terrace of Akron (0019Y4J61ZBG4R00CD)
 - Bellhaven Woods of Toledo = Bellhaven Woods of Toledo (0014DHACE6WQU3RMM5)
 
+## Held items (still need a person)
+
+Open proposals in the queue: 28. Held items: 3. Zero open proposals does not mean zero held items: decided ids (including rejects) and escalations leave the queue, but escalated, pending, failed, mismatched, rejected and undecided needs_review items are listed here.
+
+| status | id | name | reason |
+|---|---|---|---|
+| needs_review | 21443cf21ac9 | Kettering Care Centre | Same street/city/state as surviving account; set duplicate_of_account + Inactive. Flag: Duplicate survivor was a tie on every priority rule (lowest account_id kept); pick checked by a human |
+| needs_review | 85cdbf8e5043 | Kettering Nursing & Rehabilitation | Wrong parent (none); revenue 0 / AR 0 not both > 0 -> re-parent directly; Website is source of truth for name. Flag: Duplicate survivor was a tie on every priority rule (lowest account_id kept); pick checked by a human |
+| needs_review | 54c4bc066011 | Kettering Senior Campus | Same street/city/state as surviving account; set duplicate_of_account + Inactive. Flag: Duplicate survivor was a tie on every priority rule (lowest account_id kept); pick checked by a human |
+
 ## Analyst notes: surprising or ambiguous data (written by hand after reviewing the Dec 8 run; re-check if the data changes)
-- **Findlay** is linked only from the homepage "New this year" notice, not the directory (directory says 34, homepage says 35). It already exists in the CRM with **no parent at all**.
+- **Findlay** is linked only from the homepage "New this year" notice, not the directory. The crawl recorded 34 locations on directory pages + 1 homepage-only = 35. The homepage's own "35 communities" wording is not in the saved data (see DECISIONS.md, Findlay), so it is not cited as evidence. It already exists in the CRM with **no parent at all**.
 - **Kettering**: THREE accounts at 3313 Wilmington Pike: Kettering Care Centre (Harborview), Kettering Nursing & Rehabilitation (no parent) and Kettering Senior Campus (Cedar Trail, street spelled "3313 Wilmington Pk"). The third was missed by the first version of the matcher (no Pike/Pk rule); fixed in common.py plus a near-address safety net in match.py. All three have zero revenue, zero AR and no contacts, so the survivor is a tie: the one deterministic tie-break keeps the lowest account_id (Kettering Nursing & Rehabilitation, which also happens to be the fullest name) and all three proposals are needs_review.
 - **Sandusky**: a Bellhaven child (revenue 130,000, AR 5,200) that is not on the website, while "Millstone Care of Sandusky" sits at the same address under Millstone. Read as a sale to Millstone (inferred from the address alone; the phones differ and there is no sale record); per the CHOW SOP the old account is left alone and only `chow_current_account` is set to the existing Millstone account (no new account created, since the facility's account under the correct parent already exists).
 - **Alliance and Coldwater**: Bellhaven children not on the website and no other account at their address. Closed or sold to an unknown owner can't be told apart, so the proposal is `Needs Review` + note (parent unchanged). Switch `not_on_site_status` in config.yaml to `Inactive` if you judge them closed.

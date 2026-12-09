@@ -54,6 +54,17 @@ def main():
         print("   LEFTOVER:", p["title"], p["rule"])
     print(f"Rerun on original data with decisions DB: {len(after_db)} proposals")
     print(f"Rejected item hidden on rerun: {reject_ok}")
+    db.close()
+    reject_db.close()
+    import held
+    known = {p["proposal_id"]: p for p in first}
+    rows = held.read_decision_rows(SCRATCH / "reject.db")
+    for r in rows:
+        r["proposal"] = r.get("proposal") or known.get(r["proposal_id"])
+    held_rows = held.held_items(after_reject, rows)
+    print(f"Held items on rerun after one reject ({len(after_reject)} open proposals):")
+    for h in held_rows:
+        print(f"   HELD [{h['status']}] {h['proposal_id']} {h['name']}: {h['reason']}")
     ok = bad == 0 and not after_state and not after_db and reject_ok
     print("PASS" if ok else "FAIL")
     return 0 if ok else 1

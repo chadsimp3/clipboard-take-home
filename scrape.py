@@ -1,4 +1,5 @@
 """Scrape every Bellhaven location from the website (homepage + directory pages + detail pages)."""
+from datetime import datetime
 from urllib.parse import urljoin
 
 import requests
@@ -67,7 +68,8 @@ def main():
         locations.append(loc)
     homepage_only = [l["name"] for l in locations if l["found_on"] == ["/"]]
     save_json(ROOT / "data" / "website_locations.json",
-              {"count": len(locations), "pages_crawled": pages, "locations": locations})
+              {"count": len(locations), "scraped_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+               "pages_crawled": pages, "locations": locations})
     print(f"Crawled pages: {pages}")
     print(f"Locations: {len(locations)} (linked only from homepage: {homepage_only})")
 

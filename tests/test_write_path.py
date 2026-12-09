@@ -77,6 +77,7 @@ class Env:
     def close(self):
         (review_app.PROPOSALS_PATH, review_app.DB_PATH, review_app.make_crm,
          review_app.writes_enabled, review_app.EXPORT_PATH) = self.saved
+        decisions.close_open_connections()   # Windows: cannot delete a temp folder holding an open sqlite file
         self.tmp.cleanup()
 
 

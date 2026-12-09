@@ -84,6 +84,21 @@ Notes are appended (`old note | new note`), never overwritten.
 - Decisions persist across machines: the review app rewrites `state/decisions.json` after every decision, and `run_daily.sh` loads it into `decisions.db` before matching. Commit the file after a review session and the GitHub Actions runner (which starts empty) skips everything already decided.
 - After writes land, the data itself no longer triggers the rule (already re-parented, already marked duplicate, already CHOW-linked), so a fresh run is empty too. `tests/test_rerun.py` checks both.
 
+## Parent account vs record owner
+`parent_id` (with `parent_name`) is the account hierarchy: the parent company of the account, for example "Bellhaven Senior Living (Parent Account)". The saved mock CRM accounts have no user or record-owner field (account fields: account_id, name, parent_id, parent_name, billing address, care_type, status, phone, lifetime_revenue, outstanding_ar, chow_current_account, duplicate_of_account, note, created_by_candidate, updated_at). Where this repo says "owner" (for example "old owner", "other owner's account", "new owner"), it means that parent company, not a CRM user who owns the record. Nothing here writes a record owner.
+
+## Held items on a rerun
+`summary.py` adds a "Held items" section to `out/summary.md`, and `tests/test_rerun.py` prints the same list. It names every item that still needs a person: undecided `needs_review` proposals, and decisions recorded as escalate, pending, failed, approve_MISMATCH or reject, each with id, name and reason. So "0 open proposals" on a rerun does not hide them. The decisions database is only read (mode=ro).
+
+## Accounting identity
+`scoreboard.py` adds an "Accounting identity" block to `out/scoreboard.md`: each of the 121 CRM accounts (127 in the projected after state) and each of the 35 website locations is in exactly one bucket, with the bucket totals checked against the totals. `tests/test_accounting.py` checks it.
+
+## Scrape count check
+`.venv/bin/python scrape_check.py` re-counts the saved `data/website_locations.json` offline: the stored `count`, the records in the list, distinct detail-page URLs, distinct name + address, and the directory vs homepage-only split, plus the scrape time (`scraped_at`, written by `scrape.py` from the next scrape on; older saved files show the file modification time, labelled as such).
+
+## Secret scan (optional pre-commit)
+`.venv/bin/python scripts/secret_scan.py` scans tracked and staged files for token-like strings and the assessment codename. It prints file, line and rule only, never the matched value. It is not installed as a git hook. To use it as one, see the docstring at the top of the script.
+
 ## Known limits
 - A not-on-site account that has no revenue or no AR and another owner's account at its address is marked `duplicate_of_account` + Inactive, which treats a sale as a duplicate. No account in the Dec 8 data takes this path (Sandusky has both revenue and AR, so it takes the CHOW link).
 - Decisions are shared through a committed JSON file. With several reviewers or a hosted app, a shared database would replace it.

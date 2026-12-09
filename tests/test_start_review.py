@@ -1,5 +1,6 @@
 """start_review.sh: writes are OFF unless --enable-writes is on the command line. Nothing is started."""
 import os
+import shutil
 import subprocess
 import unittest
 from pathlib import Path
@@ -20,13 +21,36 @@ def dry_copy(tmp: Path) -> Path:
     return p
 
 
+GIT_BASH = Path(r"C:\Program Files\Git\bin\bash.exe")
+
+
+def find_bash():
+    """A usable bash: Git Bash first on Windows; never the WSL launcher in WindowsApps, which
+    mangles Windows paths. Returns None when there is no usable bash."""
+    if os.name == "nt" and GIT_BASH.is_file():
+        return str(GIT_BASH)
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        if not d or "windowsapps" in d.lower():
+            continue
+        found = shutil.which("bash", path=d)
+        if found and "windowsapps" not in found.lower():
+            return found
+    return None
+
+
+BASH = find_bash()
+
+
 def run(*args, env_writes=None):
     env = {k: v for k, v in os.environ.items() if k not in ("ENABLE_WRITES", "CLIPBOARD_TOKEN")}
     if env_writes is not None:
         env["ENABLE_WRITES"] = env_writes
     p = dry_copy(Path("."))
     try:
-        r = subprocess.run(["bash", str(p), *args], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+        if BASH is None:
+            raise unittest.SkipTest("no usable bash (Git Bash) found")
+        # forward slashes: bash accepts C:/... ; a backslash path can be read as escapes
+        r = subprocess.run([BASH, p.as_posix(), *args], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
     finally:
         p.unlink()
     return r.returncode, r.stdout + r.stderr

@@ -423,7 +423,12 @@ def build(cfg, decided=frozenset(), data_dir=ROOT / "data"):
 def main(db_path=None, data_dir=ROOT / "data", out_dir=ROOT / "out"):
     """Build proposals, skipping anything already decided; save JSON and print counts."""
     cfg = load_config()
-    report = build(cfg, decisions.decided_ids(decisions.connect(db_path)), data_dir)
+    db = decisions.connect(db_path)
+    try:
+        decided = decisions.decided_ids(db)
+    finally:
+        db.close()
+    report = build(cfg, decided, data_dir)
     save_json(Path(out_dir) / "proposals.json", report)
     print(json.dumps({"inputs": report["inputs"], "counts": report["counts"]}, indent=2))
     return report

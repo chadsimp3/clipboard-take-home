@@ -147,6 +147,7 @@ class SchemaAndCompatibility(unittest.TestCase):
         self.d = Path(self.tmp.name)
 
     def tearDown(self):
+        decisions.close_open_connections()   # Windows: cannot delete a temp folder holding an open sqlite file
         self.tmp.cleanup()
 
     def test_existing_db_without_rollback_column_is_upgraded_in_place(self):

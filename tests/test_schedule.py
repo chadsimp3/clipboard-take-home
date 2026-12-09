@@ -26,6 +26,7 @@ class Memory(unittest.TestCase):
         fx.write_data(self.d, web, accounts, contacts)
 
     def tearDown(self):
+        decisions.close_open_connections()   # Windows: cannot delete a temp folder holding an open sqlite file
         self.tmp.cleanup()
 
     def test_export_import_on_a_fresh_runner_proposes_zero_new(self):

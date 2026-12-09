@@ -7,6 +7,9 @@ One line per reviewed proposal. The review app also stores every decision in `de
 |---|---|---|---|---|---|
 | | | | | | |
 
+## Terms: parent account vs record owner
+`parent_id` is the account hierarchy (the parent company). The mock CRM has no user or record-owner field, so in this log "owner" means the parent company (for example "wrong owner" = under the wrong parent company).
+
 ## Judgment calls (9), decided by Chad on Dec 8, 2026 (recorded from his handoff note)
 
 Each call lists the evidence from the Dec 8 snapshot, what the pipeline proposes, and the

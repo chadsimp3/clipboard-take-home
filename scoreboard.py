@@ -90,7 +90,11 @@ def main(argv):
         from crm_pull import pull_snapshot
         after, label = pull_snapshot(CRM(cfg)), "live CRM now (GET only)"
     elif "--approved" in argv:
-        approved = {r["proposal_id"] for r in decisions.rows(decisions.connect(), {"approve"})}
+        db = decisions.connect()
+        try:
+            approved = {r["proposal_id"] for r in decisions.rows(db, {"approve"})}
+        finally:
+            db.close()
         after, n = project(cfg, before, approved)
         label = f"projected: {n} approved proposal(s) applied"
     else:
@@ -102,6 +106,9 @@ def main(argv):
     md = "\n".join(["# Bellhaven scoreboard", "",
                     f"Before = CRM snapshot pulled {pulled}. After = {label}.", "",
                     table("CRM vs website", ["before", "after"], rows), ""])
+    import accounting
+    report = build(cfg, frozenset(), ROOT / "data")
+    md += "\n" + accounting.render_identity(accounting.identity(web, before, after, report, cfg), before, after)
     out = ROOT / "out" / "scoreboard.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text(md, encoding="utf-8")
