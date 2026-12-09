@@ -8,6 +8,8 @@ Safety on Approve:
   or a retry after a failure finds that row and gets 409, so a POST can never run twice.
 - Any error is recorded as 'failed' with the message, and the item moves to "Needs attention".
 - apply.py GETs each account first and stops if it changed since the pull (stale data).
+- After that check and before the first write, the pre-write values of exactly the fields being
+  written (plus the record id) are stored in the decision row's 'rollback' column.
 - A decided id gets 409, an unknown id 404. Never a 500.
 - Escalate keeps the item visible (own section) and it can still be approved or rejected.
 """
@@ -144,7 +146,8 @@ def decide():
     if not decisions.claim(con, pid, "pending", prop):      # the lock: before ANY CRM call
         return note(409, "This approval is already running or done. Nothing done.")
     try:
-        checks = apply_proposal(make_crm(), prop)
+        checks = apply_proposal(make_crm(), prop,
+                                save_rollback=lambda payload: decisions.set_rollback(con, pid, payload))
     except Exception as exc:  # noqa: BLE001 - every failure must be recorded, never retried blindly
         decisions.finish(con, pid, "failed", json.dumps({"error": f"{type(exc).__name__}: {exc}"}))
         export(con)

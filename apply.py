@@ -4,7 +4,9 @@ Order of work, so a bad write can't happen quietly:
 1. Check every call: only POST/PATCH, only valid statuses (nothing is sent if one fails).
 2. Stale-data check: GET every account the proposal will PATCH and compare it with the values
    the proposal was built from. If anyone changed it since the pull, stop before writing.
-3. Run the calls in order; after each one GET the account and compare every written field.
+3. Rollback payload: the pre-write values of exactly the fields each call writes, plus the record
+   id, are handed to save_rollback (the review app stores it on the decision row) BEFORE any write.
+4. Run the calls in order; after each one GET the account and compare every written field.
 """
 from common import check_write
 from match import CREATE_ID
@@ -32,26 +34,70 @@ def read(crm, path):
 
 
 def check_preconditions(crm, prop):
-    """GET each PATCH target and compare with the values the proposal expects. Raise if stale."""
+    """GET each PATCH target and compare with the values the proposal expects. Raise if stale.
+
+    Returns {path: account as read now}, so the rollback payload can reuse these GETs.
+    """
+    current = {}
     for pre in prop.get("preconditions", []):
         now = read(crm, pre["path"])
+        current[pre["path"]] = now
         moved = {f: {"expected": want, "now": now.get(f)}
                  for f, want in pre["fields"].items() if not same(now.get(f), want)}
         if moved:
             raise StaleDataError(f"{pre['path']} changed since the pull: {moved}. Re-run the pipeline.")
+    return current
 
 
-def apply_proposal(crm, prop):
+def account_id(path):
+    """'/accounts/<id>' -> '<id>'."""
+    return path.rsplit("/", 1)[1]
+
+
+def rollback_payload(crm, prop, current=None):
+    """Pre-write values of exactly the fields this proposal writes, plus each record id.
+
+    One entry per api_call, in call order:
+      PATCH  {"call": i, "method": "PATCH", "record_id": id, "path": path,
+              "existed_before": True, "before": {field: value now}}
+      POST   {"call": i, "method": "POST", "record_id": None, "path": "/accounts",
+              "existed_before": False, "before": None}
+             (a created record has no before-state and no id yet; apply_proposal fills record_id
+             in after the POST returns. The API has no delete, so undoing a create is by hand.)
+    Only GETs are made here (usually none extra: the stale-data check already read the targets).
+    """
+    current = dict(current or {})
+    payload = []
+    for i, call in enumerate(prop["api_calls"]):
+        if call["method"] == "POST":
+            payload.append({"call": i, "method": "POST", "record_id": None, "path": call["path"],
+                            "existed_before": False, "before": None})
+            continue
+        if call["path"] not in current:
+            current[call["path"]] = read(crm, call["path"])
+        now = current[call["path"]]
+        payload.append({"call": i, "method": "PATCH", "record_id": account_id(call["path"]),
+                        "path": call["path"], "existed_before": True,
+                        "before": {f: now.get(f) for f in call["body"]}})
+    return payload
+
+
+def apply_proposal(crm, prop, save_rollback=None):
     """Run the proposal's api_calls in order; return a list of read-back check results.
 
     crm must offer write(method, path, body) and get(path). The real CRM client refuses
     to write unless ENABLE_WRITES=1, so this cannot fire by accident.
+    save_rollback, if given, is called with the rollback payload AFTER the stale-data check and
+    BEFORE the first write (and again after a POST, to record the new record id).
     """
     for call in prop["api_calls"]:
         check_write(call["method"], call["body"])
-    check_preconditions(crm, prop)
+    current = check_preconditions(crm, prop)
+    rollback = rollback_payload(crm, prop, current) if save_rollback else None
+    if save_rollback:
+        save_rollback(rollback)                     # stored before anything is written
     new_id, checks = None, []
-    for call in prop["api_calls"]:
+    for i, call in enumerate(prop["api_calls"]):
         body = {k: (new_id if v == CREATE_ID else v) for k, v in call["body"].items()}
         resp = crm.write(call["method"], call["path"], body)
         target = call["path"]
@@ -60,8 +106,12 @@ def apply_proposal(crm, prop):
             if not new_id:
                 raise RuntimeError(f"POST returned no account id: {resp}")
             target = f"/accounts/{new_id}"
+            if save_rollback:
+                rollback[i]["record_id"] = new_id
+                save_rollback(rollback)
         saved = read(crm, target)
         for field, want in body.items():
             checks.append({"path": target, "field": field, "want": want,
                            "got": saved.get(field), "ok": same(saved.get(field), want)})
     return checks
+

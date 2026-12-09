@@ -10,6 +10,10 @@ One row per proposal id. Decision values:
                     approved or rejected. Every other value is final.
 The full proposal is stored with the decision so escalated items stay visible even after the
 daily run stops listing them.
+
+rollback: JSON list of the pre-write values of exactly the fields an Approve writes, plus the
+record id, saved BEFORE the first write so the decision can undo it (apply.rollback_payload).
+Empty for reject / escalate and for anything that stopped before writing.
 """
 import json
 import sqlite3
@@ -18,7 +22,10 @@ from datetime import datetime
 from common import ROOT
 
 REOPENABLE = {"escalate"}
-COLUMNS = ("proposal_id", "decision", "reviewer", "decided_at", "result", "proposal")
+BASE_COLUMNS = ("proposal_id", "decision", "reviewer", "decided_at", "result", "proposal")
+COLUMNS = BASE_COLUMNS + ("rollback",)
+_BASE = ", ".join(BASE_COLUMNS)
+_BASE_Q = ", ".join("?" * len(BASE_COLUMNS))
 
 
 def connect(path=None):
@@ -31,6 +38,8 @@ def connect(path=None):
     have = {row[1] for row in db.execute("PRAGMA table_info(decisions)")}
     if "proposal" not in have:
         db.execute("ALTER TABLE decisions ADD COLUMN proposal TEXT DEFAULT ''")
+    if "rollback" not in have:          # added later: existing databases are upgraded in place
+        db.execute("ALTER TABLE decisions ADD COLUMN rollback TEXT DEFAULT ''")
     db.commit()
     return db
 
@@ -44,18 +53,24 @@ def decided_ids(db):
     return {row[0] for row in db.execute("SELECT proposal_id FROM decisions")}
 
 
+def _row_dict(row):
+    r = dict(zip(COLUMNS, row))
+    r["rollback"] = json.loads(r["rollback"]) if r["rollback"] else None
+    return r
+
+
 def get(db, proposal_id):
-    """The decision row for one id as a dict, or None."""
+    """The decision row for one id as a dict (rollback parsed), or None."""
     row = db.execute(f"SELECT {', '.join(COLUMNS)} FROM decisions WHERE proposal_id=?",
                      (proposal_id,)).fetchone()
-    return dict(zip(COLUMNS, row)) if row else None
+    return _row_dict(row) if row else None
 
 
 def rows(db, decisions_wanted=None):
-    """All decision rows (optionally only some decision values), newest first, proposal parsed."""
+    """All decision rows (optionally only some decision values), newest first, proposal and rollback parsed."""
     out = []
     for row in db.execute(f"SELECT {', '.join(COLUMNS)} FROM decisions ORDER BY decided_at DESC"):
-        r = dict(zip(COLUMNS, row))
+        r = _row_dict(row)
         if decisions_wanted and r["decision"] not in decisions_wanted:
             continue
         r["proposal"] = json.loads(r["proposal"]) if r["proposal"] else None
@@ -71,17 +86,24 @@ def claim(db, proposal_id, decision, proposal=None, reviewer="Chad Simpson", res
     """
     body = json.dumps(proposal) if proposal is not None else ""
     try:
-        db.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?)",
+        db.execute(f"INSERT INTO decisions ({_BASE}) VALUES ({_BASE_Q})",
                    (proposal_id, decision, reviewer, _now(), result, body))
         db.commit()
         return True
     except sqlite3.IntegrityError:
-        cur = db.execute("""UPDATE decisions SET decision=?, reviewer=?, decided_at=?, result=?
+        cur = db.execute("""UPDATE decisions SET decision=?, reviewer=?, decided_at=?, result=?, rollback=''
                             WHERE proposal_id=? AND decision IN (%s) AND ? != 'escalate'"""
                          % ",".join("?" * len(REOPENABLE)),
                          (decision, reviewer, _now(), result, proposal_id, *REOPENABLE, decision))
         db.commit()
         return cur.rowcount == 1
+
+
+def set_rollback(db, proposal_id, payload):
+    """Store the rollback payload (list of pre-write records) on an existing decision row."""
+    db.execute("UPDATE decisions SET rollback=? WHERE proposal_id=?",
+               (json.dumps(payload), proposal_id))
+    db.commit()
 
 
 def finish(db, proposal_id, decision, result=""):
@@ -91,18 +113,24 @@ def finish(db, proposal_id, decision, result=""):
     db.commit()
 
 
-def record(db, proposal_id, decision, reviewer="Chad Simpson", result="", proposal=None):
+def record(db, proposal_id, decision, reviewer="Chad Simpson", result="", proposal=None, rollback=None):
     """Save a decision unconditionally (used by the offline simulation and imports)."""
-    db.execute("INSERT OR REPLACE INTO decisions VALUES (?,?,?,?,?,?)",
+    db.execute(f"INSERT OR REPLACE INTO decisions ({_BASE}, rollback) VALUES ({_BASE_Q}, ?)",
                (proposal_id, decision, reviewer, _now(), result,
-                json.dumps(proposal) if proposal is not None else ""))
+                json.dumps(proposal) if proposal is not None else "",
+                json.dumps(rollback) if rollback else ""))
     db.commit()
 
 
 def export_json(db, path):
     """Write every decision to a JSON file (committed to git so the daily job remembers)."""
     from pathlib import Path
-    data = [dict(r, proposal=r["proposal"]) for r in sorted(rows(db), key=lambda r: r["proposal_id"])]
+    data = []
+    for r in sorted(rows(db), key=lambda r: r["proposal_id"]):
+        r = dict(r, proposal=r["proposal"])
+        if r["rollback"] is None:       # keep exports of reject/escalate rows as they were before
+            del r["rollback"]
+        data.append(r)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"decisions": data}, indent=1, sort_keys=True), encoding="utf-8")
@@ -117,9 +145,10 @@ def import_json(db, path):
         return 0
     added = 0
     for r in json.loads(path.read_text(encoding="utf-8"))["decisions"]:
-        cur = db.execute("INSERT OR IGNORE INTO decisions VALUES (?,?,?,?,?,?)",
+        cur = db.execute(f"INSERT OR IGNORE INTO decisions ({_BASE}, rollback) VALUES ({_BASE_Q}, ?)",
                          (r["proposal_id"], r["decision"], r["reviewer"], r["decided_at"], r["result"],
-                          json.dumps(r["proposal"]) if r.get("proposal") is not None else ""))
+                          json.dumps(r["proposal"]) if r.get("proposal") is not None else "",
+                          json.dumps(r["rollback"]) if r.get("rollback") else ""))
         added += cur.rowcount
     db.commit()
     return added
