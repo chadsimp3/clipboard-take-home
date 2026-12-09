@@ -3,6 +3,24 @@
 Keeps the CRM's Bellhaven accounts in line with the Bellhaven website.
 A person approves every change; nothing writes without approval.
 
+## Start the approval run (one command)
+
+| where | writes OFF (practice: Approve refuses and records nothing) | writes ON (the real approval run) |
+|---|---|---|
+| Box / macOS / Linux, or Git Bash on Windows | `./start_review.sh` | `./start_review.sh --enable-writes` |
+| Windows PowerShell | `.\start_review.ps1` | `.\start_review.ps1 --enable-writes` |
+
+The script checks the token file exists (it never prints it), runs the full test suite, rebuilds the review queue from the saved `data/` snapshots (no scrape, no CRM pull), prints **WRITES: ON** or **WRITES: OFF** in a banner, and starts the review app at http://127.0.0.1:5000.
+
+- Writes are ON **only** with `--enable-writes` on that command line. An `ENABLE_WRITES` variable left over in your shell is ignored and you are told so.
+- On Windows, `start_review.ps1` runs the same bash script through Git Bash. If PowerShell refuses to run it, use `powershell -ExecutionPolicy Bypass -File .\start_review.ps1` or Git Bash.
+- Options: `--no-tests`, `--skip-match`, `--port N`.
+
+**After the review (stop the app with Ctrl+C):**
+1. `.venv/bin/python match.py` (Windows: `.venv\Scripts\python match.py`) should propose 0. `./run_daily.sh` does the same, but it re-scrapes the website and pulls the CRM live.
+2. `.venv/bin/python scoreboard.py --live` (GET only) for the before/after table.
+3. `git add state/decisions.json && git commit -m "Record review decisions"`.
+
 ## Files (read top to bottom)
 | file | job |
 |---|---|
@@ -36,6 +54,7 @@ echo "<your token>" > .token        # gitignored; or: export CLIPBOARD_TOKEN=...
 ```
 
 ## Turning writes on (only when reviewing for real)
+Use `./start_review.sh --enable-writes` (see the top of this file). Running the app directly still works and has the same gate:
 ```bash
 ENABLE_WRITES=1 .venv/bin/python review_app.py
 ```
@@ -54,6 +73,7 @@ Notes are appended (`old note | new note`), never overwritten.
    Safety net: an account with the same ZIP, city, state and house number whose street is at least 85% similar (`near_address_min_similarity`) is pulled in too, and every proposal for that location goes to `needs_review` (this is how "3313 Wilmington Pk" vs "Pike" is caught even without the Pike/Pk rule).
 2. ZIP differs but street/city/state agree -> ZIP fix. A PO Box billing street counts only if name, city, state and ZIP all match exactly.
 3. Several accounts at one address -> pick a survivor by `survivor_priority`; the rest get `duplicate_of_account` + `Inactive`. Ties keep the lowest `account_id` (so every run picks the same one) and go to `needs_review`.
+8. Queue order: `pin_first` in `config.yaml` lists proposal ids to show at the top (`34b5e495076a`, Portsmouth). It only reorders; the rest keep the order risk, class, title.
 4. Survivor under the wrong parent -> **CHOW SOP**: if `lifetime_revenue > 0` AND `outstanding_ar > 0`, leave the old account untouched, create a new one under Bellhaven and set the old one's `chow_current_account`; otherwise re-parent directly.
 5. Website is the source of truth for name, ZIP and (single-offering) care type. Phone, administrator and which pages list the location are evidence only: phone is shown next to the CRM phone but is never matched on or written (the brief's scrape list excludes it, and only 13 of 37 exact-address pairs agree). A location listed on the homepage only gets an extra flag saying what backs it (exact name, address, detail page, administrator as an active contact).
 6. No account at the address -> create under Bellhaven.

@@ -2,9 +2,16 @@
 
 **What the brief asks the recording to show:** a few proposals with their evidence, one approve, one reject, and the approved change landing in the CRM browser.
 
+## Start the approval run (one command)
+- Writes OFF (practice): `./start_review.sh` on the box or in Git Bash; `.\start_review.ps1` in Windows PowerShell.
+- Writes ON (the real run, for the recording): `./start_review.sh --enable-writes` on the box or in Git Bash; `.\start_review.ps1 --enable-writes` in PowerShell.
+- The banner says **WRITES: ON** or **WRITES: OFF**. Writes are ON only with `--enable-writes`; a leftover `ENABLE_WRITES` in the shell is ignored.
+- Before the app starts it checks the token file (never printed), runs the test suite and rebuilds the queue from the saved `data/` snapshots. Open http://127.0.0.1:5000. Portsmouth (the ZIP fix) is #1 in the queue.
+- After the review, stop the app (Ctrl+C), then: `.venv/bin/python match.py` should propose 0 (Windows: `.venv\Scripts\python match.py`); `.venv/bin/python scoreboard.py --live` (GET only); `git add state/decisions.json && git commit -m "Record review decisions"`.
+
 ## Before recording
 1. Run `./run_daily.sh`, then `.venv/bin/python scoreboard.py`.
-2. Open two tabs: the CRM browser (accounts list) and the review app. Start the app with writes on, because this is the real review session: `ENABLE_WRITES=1 .venv/bin/python review_app.py`.
+2. Open two tabs: the CRM browser (accounts list) and the review app. Start the app with writes on, because this is the real review session: `./start_review.sh --enable-writes` (Windows PowerShell: `.\start_review.ps1 --enable-writes`).
 3. Choose your two items in advance.
    - **Approve:** a risk-1 fix, such as the Portsmouth ZIP fix (`34b5e495076a`, ZIP 45626 to 45662) or the Dayton rename (`f93e85142c10`).
    - **Reject:** one you actually disagree with, after settling the calls in `DECISIONS.md`. A rejection is final for that exact proposal.
