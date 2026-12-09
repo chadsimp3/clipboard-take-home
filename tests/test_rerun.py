@@ -14,36 +14,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import decisions  # noqa: E402
 from apply import apply_proposal  # noqa: E402
+from fakecrm import FakeCRM  # noqa: E402
 from common import ROOT, load_config  # noqa: E402
 from match import build  # noqa: E402
 
 SCRATCH = ROOT / "scratch"
-
-
-class FakeCRM:
-    """Applies writes to a JSON snapshot in memory, the way the real API would."""
-
-    def __init__(self, snap):
-        self.snap, self.n = snap, 0
-        self.by_id = {a["account_id"]: a for a in snap["accounts"]}
-
-    def write(self, method, path, body):
-        """POST creates an account; PATCH updates fields."""
-        if method == "POST":
-            self.n += 1
-            acct = {"account_id": f"001FAKE{self.n:011d}", "chow_current_account": "",
-                    "duplicate_of_account": "", "lifetime_revenue": 0, "outstanding_ar": 0,
-                    "parent_name": "", "phone": "", **body}
-            self.snap["accounts"].append(acct)
-            self.by_id[acct["account_id"]] = acct
-            return acct
-        acct = self.by_id[path.rsplit("/", 1)[1]]
-        acct.update(body)
-        return acct
-
-    def get(self, path):
-        """Read one account back."""
-        return self.by_id[path.rsplit("/", 1)[1]]
 
 
 def main():

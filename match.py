@@ -10,7 +10,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 import decisions
-from common import ROOT, load_config, norm_street, norm_text, norm_zip, save_json
+from common import ROOT, check_write, load_config, norm_street, norm_text, norm_zip, save_json
 
 CREATE_ID = "<new_account_id from call 1>"
 
@@ -55,6 +55,31 @@ def evidence(loc, acct):
     return ev
 
 
+GUARD_FIELDS = ("parent_id", "status", "chow_current_account", "duplicate_of_account")
+
+
+def append_note(acct, text):
+    """Keep any existing note: 'old note | new text' (notes are history, never overwritten)."""
+    old = (acct or {}).get("note") or ""
+    return f"{old} | {text}" if old and text not in old else (old or text)
+
+
+def preconditions(acct, calls):
+    """For each PATCH on acct: the current values of the fields it touches (plus guard fields).
+
+    apply.py GETs the account right before writing and stops if any of these changed.
+    Not part of the proposal id.
+    """
+    if not acct:
+        return []
+    pres = []
+    for c in calls:
+        if c["method"] == "PATCH" and c["path"] == f"/accounts/{acct['account_id']}":
+            fields = sorted(set(c["body"]) | set(GUARD_FIELDS))
+            pres.append({"path": c["path"], "fields": {f: acct.get(f) for f in fields}})
+    return pres
+
+
 def proposal(cls, rule, risk, loc, acct, calls, changes, flags=()):
     """Build one proposal dict with a stable id (same inputs -> same id on every run)."""
     key = json.dumps([cls, acct and acct["account_id"], loc and loc["url"], calls], sort_keys=True)
@@ -65,6 +90,7 @@ def proposal(cls, rule, risk, loc, acct, calls, changes, flags=()):
         "account_id": acct and acct["account_id"],
         "evidence": evidence(loc, acct),
         "changes": changes, "api_calls": calls, "flags": list(flags),
+        "preconditions": preconditions(acct, calls),
     }
 
 
@@ -191,7 +217,7 @@ def classify_location(loc, accounts, contacts, parent_id, cfg):
         if needs_chow(lo, cfg):
             lo_flags.append("Losing copy has revenue AND AR > 0; confirm billing is OK before Inactive")
         body = {"duplicate_of_account": survivor["account_id"], "status": "Inactive",
-                "note": f"Duplicate of {survivor['account_id']} ({loc['name']}), same address."}
+                "note": append_note(lo, f"Duplicate of {survivor['account_id']} ({loc['name']}), same address.")}
         same_parent = lo["parent_id"] == survivor["parent_id"]
         out.append(proposal("needs_review" if review else "duplicate",
                             "Same street/city/state as surviving account; set duplicate_of_account + Inactive",
@@ -244,11 +270,11 @@ def classify_not_on_site(acct, accounts, parent_id, cfg):
             rule = f"Sold to {new['parent_name']}; revenue {acct['lifetime_revenue']} AND AR {acct['outstanding_ar']} > 0 -> CHOW SOP: leave old untouched, link to existing new-owner account"
         else:
             body = {"duplicate_of_account": new["account_id"], "status": "Inactive",
-                    "note": f"Facility now under {new['parent_name']} as {new['account_id']}; no longer on Bellhaven website."}
+                    "note": append_note(acct, f"Facility now under {new['parent_name']} as {new['account_id']}; no longer on Bellhaven website.")}
             rule = "Sold; no billing to preserve -> mark duplicate of new-owner account + Inactive"
     else:
         body = {"status": cfg["not_on_site_status"],
-                "note": "No longer listed on the Bellhaven website (homepage + directory checked). Closed or sold? Verify owner."}
+                "note": append_note(acct, "No longer listed on the Bellhaven website (homepage + directory checked). Closed or sold? Verify owner.")}
         rule = f"Bellhaven child not on website -> status {cfg['not_on_site_status']} + note (parent left unchanged; new owner unknown)"
     return proposal("not_on_site", rule, 5, None, acct,
                     [{"method": "PATCH", "path": f"/accounts/{acct['account_id']}", "body": body}],
@@ -273,6 +299,9 @@ def build(cfg, decided=frozenset(), data_dir=ROOT / "data"):
             p = classify_not_on_site(a, facilities, pid, cfg)
             if p:
                 proposals.append(p)
+    for p in proposals:
+        for c in p["api_calls"]:
+            check_write(c["method"], c["body"])   # fail the run, not the reviewer, on a bad rule
     open_props = sorted((p for p in proposals if p["proposal_id"] not in decided),
                         key=lambda p: (p["risk"], p["class"], p["title"]))
     counts = {c: sum(p["class"] == c for p in open_props) for c in

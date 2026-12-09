@@ -15,7 +15,8 @@ A person approves every change; nothing writes without approval.
 | `decisions.py` | SQLite `decisions.db`: approve / reject / escalate per proposal id |
 | `apply.py` | run one approved proposal's API calls, then read each field back |
 | `review_app.py` | local Flask review queue with Approve / Reject / Escalate |
-| `tests/test_rerun.py` | offline proof that a rerun proposes nothing new (fake CRM, scratch copy) |
+| `fakecrm.py` | in-memory CRM used by tests and the scoreboard projection (never the network) |
+| `tests/` | offline tests: matching (`test_matching.py`), write-path safety (`test_write_path.py`), rerun proof (`test_rerun.py`). Run all: `.venv/bin/python -m unittest discover -s tests` |
 | `run_daily.sh`, `schedule/`, `.github/workflows/daily.yml` | daily schedule (read-only steps) |
 
 ## Setup
@@ -35,8 +36,15 @@ echo "<your token>" > .token        # gitignored; or: export CLIPBOARD_TOKEN=...
 ```bash
 ENABLE_WRITES=1 .venv/bin/python review_app.py
 ```
-Approve runs the proposal's exact API calls, reads every changed field back with a GET,
-and records `approve` (or `approve_MISMATCH`) in `decisions.db`. Reject and Escalate only record.
+Approve, in this order:
+1. writes a `pending` row in `decisions.db` (the lock: a double click, second tab or retry gets 409, so a POST can't run twice);
+2. checks every call is POST or PATCH and every status is Active / Inactive / Needs Review;
+3. GETs each account it will PATCH and stops if it changed since the pull (stale data);
+4. runs the calls, GETs each account back and compares every written field;
+5. records `approve`, `approve_MISMATCH` or `failed` (with the error). Failed and mismatched items show under "Needs attention" and are never retried automatically.
+
+Reject only records. Escalate records `escalate` and keeps the item visible in its own section, where it can still be approved or rejected. A decided id returns 409, an unknown id 404.
+Notes are appended (`old note | new note`), never overwritten.
 
 ## How matching works
 1. Same building = normalized **street + city + state** agree (`St`=`Street`, `NW`=`Northwest`, case, punctuation). Name is evidence, never proof. Same-name accounts in other cities are left alone.
@@ -54,4 +62,4 @@ and records `approve` (or `approve_MISMATCH`) in `decisions.db`. Reject and Esca
 
 ## Known limits
 - `decisions.db` is local. A hosted daily run would keep it in a shared database.
-- If a two-call CHOW proposal fails between the POST and the PATCH, fix it by hand before rerunning.
+- If a two-call CHOW proposal fails between the POST and the PATCH, it is recorded as `failed` with the error and is never retried; finish it by hand (the new account id is in the error/read-back).

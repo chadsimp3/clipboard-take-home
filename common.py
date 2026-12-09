@@ -10,10 +10,25 @@ import yaml
 ROOT = Path(__file__).parent
 
 
+VALID_STATUSES = ("Active", "Inactive", "Needs Review")   # the only values the brief allows
+ALLOWED_METHODS = ("POST", "PATCH")                        # no merge, no delete, no PUT
+
+
 def load_config():
-    """Read config.yaml (the one place for rules and thresholds)."""
+    """Read config.yaml (the one place for rules and thresholds) and check its status value."""
     with open(ROOT / "config.yaml", encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+        cfg = yaml.safe_load(fh)
+    if cfg.get("not_on_site_status") not in VALID_STATUSES:
+        raise ValueError(f"config not_on_site_status must be one of {VALID_STATUSES}")
+    return cfg
+
+
+def check_write(method, body):
+    """Refuse anything but POST/PATCH, and any status outside the three allowed values."""
+    if method not in ALLOWED_METHODS:
+        raise ValueError(f"Method {method!r} is not allowed; only {ALLOWED_METHODS}")
+    if "status" in body and body["status"] not in VALID_STATUSES:
+        raise ValueError(f"Status {body['status']!r} is not allowed; only {VALID_STATUSES}")
 
 
 def load_token(cfg):
@@ -56,7 +71,8 @@ class CRM:
             page += 1
 
     def write(self, method, path, body):
-        """POST/PATCH a change. Blocked unless ENABLE_WRITES=1."""
+        """POST/PATCH a change. Only POST/PATCH and valid statuses; blocked unless ENABLE_WRITES=1."""
+        check_write(method, body)
         if not writes_enabled():
             raise PermissionError("Writes are disabled. Set ENABLE_WRITES=1 to allow.")
         r = self.session.request(method, self.base + path, json=body, timeout=30)
