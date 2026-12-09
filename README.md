@@ -14,6 +14,7 @@ A person approves every change; nothing writes without approval.
 | `summary.py` | `out/summary.md`: counts, proposals safest -> riskiest, oddities |
 | `decisions.py` | SQLite `decisions.db`: one row per proposal id (pending / approve / approve_MISMATCH / failed / reject / escalate). `python decisions.py export|import` syncs it with `state/decisions.json` |
 | `apply.py` | run one approved proposal's API calls, then read each field back |
+| `scoreboard.py` | before / after table (`out/scoreboard.md`): projected offline on a fake CRM, `--approved` for only approved items, `--live` for the real CRM via GET after the review session |
 | `review_app.py` | local Flask review queue with Approve / Reject / Escalate |
 | `fakecrm.py` | in-memory CRM used by tests and the scoreboard projection (never the network) |
 | `tests/` | offline tests: matching (`test_matching.py`), write-path safety (`test_write_path.py`), rerun proof (`test_rerun.py`). Run all: `.venv/bin/python -m unittest discover -s tests` |
@@ -28,7 +29,8 @@ echo "<your token>" > .token        # gitignored; or: export CLIPBOARD_TOKEN=...
 
 ## Run (read-only)
 ```bash
-./run_daily.sh                      # scrape -> pull -> match -> summary
+./run_daily.sh                      # restore decisions -> scrape -> pull -> match -> summary
+.venv/bin/python scoreboard.py      # before vs. projected after
 .venv/bin/python tests/test_rerun.py
 .venv/bin/python review_app.py      # http://127.0.0.1:5000, Approve is refused while writes are off
 ```
