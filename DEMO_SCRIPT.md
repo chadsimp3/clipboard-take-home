@@ -1,0 +1,32 @@
+# 2-minute demo script
+
+**What the brief asks the recording to show:** a few proposals with their evidence, one approve, one reject, and the approved change landing in the CRM browser.
+
+## Before recording
+1. Run `./run_daily.sh`, then `.venv/bin/python scoreboard.py`.
+2. Open two tabs: the CRM browser (accounts list) and the review app. Start the app with writes on, because this is the real review session: `ENABLE_WRITES=1 .venv/bin/python review_app.py`.
+3. Choose your two items in advance.
+   - **Approve:** a risk-1 fix, such as the Portsmouth ZIP fix (`34b5e495076a`, ZIP 45626 to 45662) or the Dayton rename (`f93e85142c10`).
+   - **Reject:** one you actually disagree with, after settling the calls in `DECISIONS.md`. A rejection is final for that exact proposal.
+4. Open the CRM browser on the account you will approve, so the "before" value is on screen.
+
+## Script (about 2:00)
+
+| time | say | show |
+|---|---|---|
+| 0:00 | "Bellhaven lists 35 communities on its website. The CRM has 121 accounts. This pipeline matches them, proposes fixes, and nothing writes until I approve it." | `out/summary.md`: inputs and counts |
+| 0:15 | "Matching is on address: street, city, state, normalized. The name is evidence, never proof, because names change and decoys share them." | One proposal's evidence panel: website column next to the CRM column |
+| 0:30 | "Every proposal has a risk score, the rule that fired, the evidence and the exact API call. Riskier items are at the bottom: Kettering has three accounts at one address and a tie, so a person picks." | Scroll the queue down to the Kettering items |
+| 0:45 | "Ownership changes follow the SOP. Tiffin has revenue and open AR, so the old account is kept and a new one is created and linked." | The Tiffin proposal: POST plus PATCH `chow_current_account` |
+| 1:00 | "This is a safe fix: same building, the ZIP on the website differs. I approve it." | Click **Approve**. Point to "Verified". |
+| 1:10 | "Before writing, it checked the account hadn't changed. After writing, it read every field back from the API." | The decision message and the Decided table |
+| 1:20 | "And here it is in the CRM." | Refresh the CRM browser: the new value |
+| 1:30 | "This one I reject, because [your reason]." | Click **Reject** on your chosen item |
+| 1:40 | "Rerun the pipeline: nothing already decided comes back, because decisions are stored and restored on every run, including the scheduled one." | Run `./run_daily.sh` and show the queue count drop |
+| 1:55 | "The scoreboard shows the CRM before and after." | `out/scoreboard.md` |
+
+## After recording
+- Approve or reject the rest of the queue, so the CRM is the corrected end state that gets graded.
+- Run `./run_daily.sh` again: it should propose 0 new items.
+- Run `.venv/bin/python scoreboard.py --live` (GET only) and paste the table into `WRITEUP.md`.
+- Commit `state/decisions.json` and fill in the decision table in `DECISIONS.md`.

@@ -3,7 +3,9 @@
 .env
 __pycache__/
 data/
-out/
+out/*
+!out/summary.md
+!out/scoreboard.md
 decisions.db
 logs/*.log
 scratch/
