@@ -1,4 +1,5 @@
 """start_review.sh: writes are OFF unless --enable-writes is on the command line. Nothing is started."""
+import json
 import os
 import shutil
 import subprocess
@@ -56,7 +57,26 @@ def run(*args, env_writes=None):
     return r.returncode, r.stdout + r.stderr
 
 
+PROPOSALS = ROOT / "out" / "proposals.json"
+STUB = json.dumps({"proposals": [{"proposal_id": "stub000000000", "title": "stub: test queue (start_review test)"}]})
+
+
 class StartReview(unittest.TestCase):
+    """Isolation: start_review.sh prints the queue from out/proposals.json, which is gitignored and
+    missing on a fresh clone. If it is missing, a stub is written for this class only and removed after."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.stub_written = False
+        if not PROPOSALS.exists():
+            PROPOSALS.parent.mkdir(exist_ok=True)
+            PROPOSALS.write_text(STUB, encoding="utf-8")
+            cls.stub_written = True
+
+    @classmethod
+    def tearDownClass(cls):
+        if cls.stub_written and PROPOSALS.exists():
+            PROPOSALS.unlink()
     def test_default_is_writes_off(self):
         code, out = run("--no-tests", "--skip-match")
         self.assertEqual(code, 0, out)
