@@ -7,7 +7,7 @@ One line per reviewed proposal. The review app also stores every decision in `de
 |---|---|---|---|---|---|
 | | | | | | |
 
-## Judgment calls (9)
+## Judgment calls (9), decided by Chad on Dec 8, 2026 (recorded from his handoff note)
 
 Each call lists the evidence from the Dec 8 snapshot, what the pipeline proposes, and the
 reasoning. The decision itself is mine to make in the review app.
@@ -16,7 +16,7 @@ reasoning. The decision itself is mine to make in the review app.
 - Evidence: "Bellhaven Meadows of Findlay" is linked only from the homepage "New this year" notice (the homepage says 35 communities, the directory 34). The CRM account `001UKEFGADQ8YCZ4YM` is at the same address with **no parent**. Revenue 22,000, AR 0. The site administrator, Sam Pruitt, is a contact on it.
 - Proposal `81a176ee3b36`: re-parent directly under Bellhaven. AR is 0, so the CHOW SOP does not apply.
 - Reasoning: the website is the source of truth and lists it, so it is a real location.
-- Chad's call: ____________________
+- Chad's call: COUNT as Bellhaven and move it under the Bellhaven parent. The homepage-only listing is weaker evidence than a directory listing, so it is flagged here.
 
 ### 2. Kettering: three accounts at one address, a full tie
 - Evidence: 3313 Wilmington Pike, Kettering OH 45429:
@@ -26,44 +26,44 @@ reasoning. The decision itself is mine to make in the review app.
   - All three have 0 revenue, 0 AR and no contacts. `updated_at` is identical. No phone matches the website.
 - Proposals (all `needs_review`): `85cdbf8e5043` renames and re-parents the survivor (Kettering Nursing & Rehabilitation, kept because it has the lowest account_id). `21443cf21ac9` and `54c4bc066011` mark the other two as duplicates of it and Inactive.
 - Reasoning: nothing in the data separates them. The survivor with no parent re-parents without overriding another company's ownership. What matters is that all three are handled and the reason is written down.
-- Chad's call (which survives, and approve all three or not): ____________________
+- Chad's call (which survives, and approve all three or not): KEEP "Kettering Nursing & Rehabilitation" as the survivor. Approve duplicate_of_account plus Inactive for the other two. Reason: the three are identical, with no money and no contacts, and the tie-break is the fullest name.
 
 ### 3. Sandusky: not on the site, same address now under Millstone, with billing history
 - Evidence: Bellhaven child "Bellhaven of Sandusky" `001SXSF4ELF0Z2LGDM` (revenue 130,000, AR 5,200) is not on the website. "Millstone Care of Sandusky" `0017JP8Z1UQ763BVK3` is at 2715 Columbus Ave under Millstone.
 - Proposal `68f7c5def757`: leave the old account exactly as is and set `chow_current_account` to the existing Millstone account. No new account is created, because one already exists.
 - Reasoning: this is the CHOW SOP (revenue AND AR > 0 means keep the old account and link it). The "sold to Millstone" reading rests on the shared address. Say that in the walkthrough.
-- Chad's call: ____________________
+- Chad's call: LINK the old Bellhaven account to Millstone as a change of ownership, keeping its revenue, money owed and history. The sale is inferred from the shared address.
 
 ### 4. Alliance and Coldwater: not on the site, no other owner at the address
 - Evidence: "Bellhaven Care Center of Alliance" `00116ETS45BL7DTQP7` and "Bellhaven of Coldwater" `0016PVXH4B25HWR7QE` are under Bellhaven, not on the homepage or any directory page, and have 0 revenue and 0 AR. No other account sits at either address.
 - Proposals `ff764fcab9c6`, `e2833cfd4e2e`: status **Needs Review** plus a note. The parent is left unchanged.
 - Reasoning: "closed" and "sold to an unknown owner" look the same in this data, so Needs Review is the honest status. The alternative is Inactive: set `not_on_site_status: "Inactive"` in `config.yaml` and rerun.
-- Chad's call (Needs Review or Inactive): ____________________
+- Chad's call (Needs Review or Inactive): NEEDS REVIEW. Being missing from the website does not prove a closure, so neither goes Inactive yet.
 
 ### 5. Ashtabula: PO Box billing street
 - Evidence: CRM street "PO Box 517". Name, city, state, ZIP and phone all equal the website. The website administrator (Ned Green) is a contact on the account.
 - Proposal: none. It is a confident match, and the billing street is not overwritten.
-- Chad's call: ____________________
+- Chad's call: MATCH, with no street overwrite. The PO Box may be the correct billing address, so the difference is only noted.
 
 ### 6. Union Square (New Albany): a different building or a moved address?
 - Evidence: the website has "Bellhaven at Union Square", 118 Union Square Dr, 43054, (330) 519-9639, administrator Phil Holloway. The CRM has "Union Square Senior Living" `001GNU41AVXZRLLJ9P` at 240 Market St, same ZIP, under Juniper Point, (260) 782-4620, and Phil Holloway is not a contact on it.
 - Proposal `81a77a6bb088`: create a new account under Bellhaven. The Juniper Point account is left alone.
-- Chad's call: ____________________
+- Chad's call: CREATE a new Bellhaven account. Do not take over the Juniper Point account, which has a different street and phone.
 
 ### 7. Amberly Manor: same-name decoy
 - Evidence: the website community is in Hudson, OH. The CRM "Amberly Manor" `0015D74ZLRY810RGY5` is at 918 S Nevada Ave, Colorado Springs, CO, under Juniper Point.
 - Proposal `ada111008039`: create a new account under Bellhaven. The Colorado account is left alone.
-- Chad's call: ____________________
+- Chad's call: CREATE the Ohio account. Never link the Colorado Juniper Point account.
 
 ### 8. Owosso: two identical accounts
 - Evidence: two Bellhaven children named "Bellhaven of Owosso" at 1120 W Main St. The survivor `001EGU7BMJ942ZTRE6` holds the website administrator (Gloria Lambert), and its phone equals the website's. The loser `001QU150PM4Z15UA71` has one active contact (Tricia Lindqvist).
 - Proposal `dafe8a50b8bc`: the loser gets `duplicate_of_account` pointing at the survivor, plus Inactive. Contacts are not moved, because the brief has no merge.
-- Chad's call (and whether to note the contact for re-linking): ____________________
+- Chad's call (and whether to note the contact for re-linking): APPROVE the survivor that has the site administrator and the matching phone. FLAG Tricia Lindqvist to be moved to the survivor later.
 
 ### 9. Care types
 - Evidence: the website says "Short-Term Rehabilitation & Nursing" and "Memory Support". The CRM values are "Skilled Nursing" and "Memory Care" (`care_type_map` in `config.yaml`). Findlay and Erie list two offerings.
 - Proposals: none change care type on an existing account. The 6 new accounts get the mapped value. Two-offering locations are left as they are.
-- Chad's call: ____________________
+- Chad's call: apply the translated care types to the 6 NEW accounts only, and leave existing accounts untouched.
 
 ## AI mistakes caught
 - **Kettering, third account missed.** The first version said there were two accounts at 3313 Wilmington Pike. An independent review pass compared every website address with every CRM address by similarity and found a third ("3313 Wilmington Pk", Kettering Senior Campus, under Cedar Trail). The normalizer had no Pike/Pk rule. Fix: add the rule, add a near-address safety net that sends any near match to human review, and add a regression test (`tests/test_matching.py`).
