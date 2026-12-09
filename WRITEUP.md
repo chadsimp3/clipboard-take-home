@@ -42,7 +42,7 @@ A daily, read-only pipeline scrapes every Bellhaven community from the website, 
 
 ## How I used AI tools
 - **[Chad] Name the tools you actually used and how you prompted them.**
-- **[Chad] confirm:** AI coding assistants drafted the pipeline from the brief and my rules: address-first matching, CHOW exactly as written, no writes without approval. I directed the design and checked the output against the brief.
+- **[Chad] confirm:** I used AI coding assistants to draft and debug the pipeline code and to pressure-test my plan. I set the matching rules and the change-of-ownership handling, made every approve or reject call myself, and checked each result against the brief and the live CRM. **[Chad] NOT TRUE YET: keep this last sentence only after you have done the real approvals and live read-backs.**
 - A separate AI review pass checked the build against the brief, step by step. It caught real problems, which I then had fixed with tests:
   - **The Kettering miss.** The first version said there were two accounts at 3313 Wilmington Pike. A similarity check of every website address against every CRM address found a third, "Kettering Senior Campus" at "3313 Wilmington **Pk**" under Cedar Trail. It would have stayed Active under the wrong owner. The fix was a Pike/Pk rule, the near-address safety net, and a regression test.
   - **A possible double POST.** The decision was recorded after the write, so a double click or a failure partway through a CHOW pair could create two accounts. Fixed with a lock before any write.
