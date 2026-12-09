@@ -5,11 +5,11 @@ OTHER = "001PARENTOTHEROWNR"
 
 def account(aid, name, street, city="Kettering", state="OH", zip_code="45429", parent=PARENT,
             parent_name="Bellhaven Senior Living (Parent Account)", status="Active",
-            revenue=0, ar=0, care="Skilled Nursing", note="", chow="", dup=""):
+            revenue=0, ar=0, care="Skilled Nursing", note="", chow="", dup="", phone=""):
     """One CRM account row with every field match.py reads."""
     return {"account_id": aid, "name": name, "parent_id": parent, "parent_name": parent_name,
             "billing_street": street, "billing_city": city, "billing_state": state,
-            "billing_zip": zip_code, "care_type": care, "status": status, "phone": "",
+            "billing_zip": zip_code, "care_type": care, "status": status, "phone": phone,
             "lifetime_revenue": revenue, "outstanding_ar": ar, "chow_current_account": chow,
             "duplicate_of_account": dup, "note": note}
 

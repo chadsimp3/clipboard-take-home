@@ -258,20 +258,59 @@ def classify_location(loc, accounts, contacts, parent_id, cfg):
     return out, confident, {a["account_id"] for a in cands}
 
 
-def classify_not_on_site(acct, accounts, parent_id, cfg):
-    """A Bellhaven child with no website location: link to new owner's record, or flag it."""
-    others = [o for o in accounts if o["account_id"] != acct["account_id"] and o["parent_id"] not in ("", parent_id)
-              and same_place({"street": acct["billing_street"], "city": acct["billing_city"],
-                              "state": acct["billing_state"], "zip": acct["billing_zip"]}, o, ["street", "city", "state"])]
+def sale_evidence(acct, new, accounts, contacts):
+    """Plain-English evidence lines for 'this facility was sold to the owner of `new`'.
+
+    Everything is read from the saved data. The last line always says what is NOT known, because
+    the sale is an inference from the address, not a recorded fact.
+    """
+    mine = [c for c in contacts if c["account_id"] == acct["account_id"]]
+    theirs = [c for c in contacts if c["account_id"] == new["account_id"]]
+    kids = [a for a in accounts if a["parent_id"] == new["parent_id"]]
+    lines = [f"Evidence for sale: exact same street, city and state ({acct['billing_street']}, "
+             f"{acct['billing_city']}, {acct['billing_state']}).",
+             f"Care type: {acct['care_type']} (old) vs {new['care_type']} (new owner's record).",
+             f"New owner's parent has {len(kids)} account(s) in the CRM; this is "
+             f"{'its only one' if len(kids) == 1 else 'one of them'}.",
+             f"Contacts: old account {len(mine)} ({', '.join(c['name'] + ' / ' + c['title'] for c in mine) or 'none'}); "
+             f"new owner's account {len(theirs)}.",
+             f"Phone: old {acct['phone']} vs new {new['phone']} "
+             f"({'same' if norm_text(acct['phone']) == norm_text(new['phone']) else 'different'}).",
+             "NOT in the data: any sale record, any website mention, any date. The sale is inferred from the "
+             "address alone; the old account is preserved either way."]
+    return lines
+
+
+def classify_not_on_site(acct, accounts, parent_id, cfg, contacts=()):
+    """A Bellhaven child with no website location: link to new owner's record, or flag it.
+
+    The new owner's record must be at the same address, Active, under another parent, and not
+    itself a duplicate or CHOW-linked. Exactly one such record is linked; none or several mean
+    Needs Review (we will not guess a parent, and we do not create an account whose parent we
+    cannot name).
+    """
+    here = {"street": acct["billing_street"], "city": acct["billing_city"],
+            "state": acct["billing_state"], "zip": acct["billing_zip"]}
+    others = sorted((o for o in accounts if o["account_id"] != acct["account_id"]
+                     and o["parent_id"] not in ("", parent_id) and o["status"] == "Active"
+                     and not o["chow_current_account"] and not o["duplicate_of_account"]
+                     and same_place(here, o, ["street", "city", "state"])),
+                    key=lambda o: o["account_id"])
     if acct["chow_current_account"] or acct["duplicate_of_account"] or acct["status"] == cfg["not_on_site_status"]:
         return None  # already resolved on an earlier run
     flags = ["Not on homepage or any directory page"]
-    if others and cfg["link_not_on_site_to_same_address_account"]:
+    if len(others) > 1:
+        flags.append("Several other owners' accounts at this address, so the new owner is ambiguous: "
+                     + "; ".join(f"{o['name']} ({o['account_id']}, {o['parent_name']})" for o in others))
+    if len(others) == 1 and cfg["link_not_on_site_to_same_address_account"]:
         new = others[0]
         flags.append(f"Same address exists under {new['parent_name']}: {new['name']} ({new['account_id']})")
+        flags += sale_evidence(acct, new, accounts, contacts)
         if needs_chow(acct, cfg):
             body = {"chow_current_account": new["account_id"]}
-            rule = f"Sold to {new['parent_name']}; revenue {acct['lifetime_revenue']} AND AR {acct['outstanding_ar']} > 0 -> CHOW SOP: leave old untouched, link to existing new-owner account"
+            rule = (f"Sold to {new['parent_name']}; revenue {acct['lifetime_revenue']} AND AR {acct['outstanding_ar']} > 0 "
+                    "-> CHOW SOP: leave old untouched; the new-owner account under the correct parent already exists, "
+                    "so no second account is created; set chow_current_account on the OLD account to its id")
         else:
             body = {"duplicate_of_account": new["account_id"], "status": "Inactive",
                     "note": append_note(acct, f"Facility now under {new['parent_name']} as {new['account_id']}; no longer on Bellhaven website.")}
@@ -300,7 +339,7 @@ def build(cfg, decided=frozenset(), data_dir=ROOT / "data"):
             confident.append(conf)
     for a in facilities:
         if a["parent_id"] == pid and a["account_id"] not in matched:
-            p = classify_not_on_site(a, facilities, pid, cfg)
+            p = classify_not_on_site(a, facilities, pid, cfg, contacts)
             if p:
                 proposals.append(p)
     for p in proposals:

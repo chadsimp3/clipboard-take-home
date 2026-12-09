@@ -57,7 +57,7 @@ Notes are appended (`old note | new note`), never overwritten.
 4. Survivor under the wrong parent -> **CHOW SOP**: if `lifetime_revenue > 0` AND `outstanding_ar > 0`, leave the old account untouched, create a new one under Bellhaven and set the old one's `chow_current_account`; otherwise re-parent directly.
 5. Website is the source of truth for name, ZIP and (single-offering) care type.
 6. No account at the address -> create under Bellhaven.
-7. Bellhaven children not on the site -> if another owner's account sits at the same address, link (CHOW) or mark duplicate; otherwise `Needs Review` + note.
+7. Bellhaven children not on the site -> if exactly one Active account under another parent sits at the same address (and is not itself a duplicate or CHOW-linked), link to it: with revenue AND AR > 0 only `chow_current_account` is set on the old account (the brief's SOP: the facility's account under the correct parent already exists, so no second one is created); otherwise mark it duplicate. None or several -> `Needs Review` + note, because we won't guess a parent. The proposal lists the evidence for the sale and says it is inferred from the address.
 
 ## Rerun safety
 - Proposal ids are a hash of (class, account, location, exact API calls), so the same item gets the same id every run, and decided ids are skipped.
