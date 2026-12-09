@@ -146,6 +146,21 @@ def pick_survivor(cands, loc, parent_id, contacts, cfg):
     return ranked[0], ranked[1:], tied
 
 
+def map_care(offer, cfg):
+    """CRM care_type for one website offering, or None when the offering is not in the map.
+
+    Never passes an unknown website string through: only values in config care_type_allowed
+    (the values the CRM already holds) are ever written.
+    """
+    return cfg["care_type_map"].get(offer)
+
+
+def unmapped_care_flags(loc, cfg):
+    """One flag per website offering we cannot map, so the reviewer sees why care_type is untouched."""
+    return [f"Care offering '{o}' is not in care_type_map; care_type left unchanged / not set"
+            for o in loc["care_offerings"] if map_care(o, cfg) is None]
+
+
 def field_fixes(loc, acct, cfg):
     """Field-level changes needed so the CRM matches the website (name, ZIP, care type)."""
     fixes = {}
@@ -155,8 +170,8 @@ def field_fixes(loc, acct, cfg):
         fixes["billing_zip"] = loc["zip"]
     offers = loc["care_offerings"]
     if cfg["fix_care_type_single_offering"] and len(offers) == 1:
-        want = cfg["care_type_map"].get(offers[0], offers[0])
-        if acct["care_type"] != want:
+        want = map_care(offers[0], cfg)
+        if want is not None and acct["care_type"] != want:
             fixes["care_type"] = want
     return fixes
 
@@ -175,10 +190,13 @@ def diff(acct, after):
 def new_account_body(loc, parent_id, cfg, note):
     """POST body for a brand-new account under the Bellhaven parent, from website fields."""
     offers = loc["care_offerings"]
-    return {"name": loc["name"], "parent_id": parent_id, "billing_street": loc["street"],
+    body = {"name": loc["name"], "parent_id": parent_id, "billing_street": loc["street"],
             "billing_city": loc["city"], "billing_state": loc["state"], "billing_zip": loc["zip"],
-            "care_type": cfg["care_type_map"].get(offers[0], offers[0]) if offers else "",
             "status": "Active", "note": note}
+    care = map_care(offers[0], cfg) if offers else None   # first offering: matches the CRM for all 3 multi-offering pairs
+    if care is not None:
+        body["care_type"] = care
+    return body
 
 
 def near_address(loc, accounts, exclude_ids, cfg):
@@ -210,7 +228,7 @@ def classify_location(loc, accounts, contacts, parent_id, cfg):
     """Return (proposals, confident_match_or_None, matched_account_ids) for one website location."""
     # Old accounts already CHOW-linked to a newer record are history, not candidates.
     cands = [a for a in accounts if same_place(loc, a, cfg["match_on"]) and not a["chow_current_account"]]
-    flags = []
+    flags = unmapped_care_flags(loc, cfg)
     if not cands and cfg["accept_po_box_when_name_city_zip_match"]:
         cands = [a for a in accounts if po_box_match(loc, a)]
         if cands:

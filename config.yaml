@@ -48,7 +48,17 @@ link_not_on_site_to_same_address_account: true
 # (ties after all of these are flagged for human judgment)
 survivor_priority: [under_bellhaven, active, has_site_administrator, higher_revenue, more_contacts]
 
-# Map website care offerings to CRM care_type values
+# care_type values the CRM already holds. The brief and the saved data define no picklist or
+# schema (the API-docs page lists endpoints only, with its schemas collapsed), so this list is the
+# values observed on the 121 accounts in the Dec 8 snapshot: Skilled Nursing 42, Assisted Living 36,
+# Memory Care 22, Independent Living 15 (6 parent accounts have none). The mapping below may only
+# produce a value from this list (checked at load and in tests/test_care_types.py).
+care_type_allowed: ["Assisted Living", "Independent Living", "Memory Care", "Skilled Nursing"]
+# Map website care offerings to CRM care_type values. The website uses 3 offerings (Short-Term
+# Rehabilitation & Nursing 19, Assisted Living 13, Memory Support 5; none says Independent Living).
+# Check against the saved data: all 34 exact-address pairs whose location lists ONE offering already
+# carry the mapped care_type in the CRM, and all 3 pairs with two offerings carry the first one.
+# An offering that is not listed here is never passed through: care_type is left alone and flagged.
 care_type_map:
   "Assisted Living": "Assisted Living"
   "Memory Support": "Memory Care"

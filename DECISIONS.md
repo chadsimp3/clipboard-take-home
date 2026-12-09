@@ -70,7 +70,8 @@ reasoning. The decision itself is mine to make in the review app.
 - Chad's call (and whether to note the contact for re-linking): APPROVE the survivor that has the site administrator and the matching phone. FLAG Tricia Lindqvist to be moved to the survivor later.
 
 ### 9. Care types
-- Evidence: the website says "Short-Term Rehabilitation & Nursing" and "Memory Support". The CRM values are "Skilled Nursing" and "Memory Care" (`care_type_map` in `config.yaml`). Findlay and Erie list two offerings.
+- Evidence: the website uses three offering names: "Short-Term Rehabilitation & Nursing" (19 locations), "Assisted Living" (13) and "Memory Support" (5). The CRM already holds four care_type values on its 121 accounts: Skilled Nursing 42, Assisted Living 36, Memory Care 22, Independent Living 15 (6 parent accounts blank). The brief and the saved data define no picklist or schema (the API-docs page lists endpoints only), so the allowed list is those observed values (`care_type_allowed` in `config.yaml`). The mapping (`care_type_map`) may only produce one of them; this is checked when the config loads and in `tests/test_care_types.py`.
+- Check against the saved data: all 34 exact-address website/CRM pairs whose location lists one offering already carry the mapped value in the CRM (Short-Term Rehabilitation & Nursing -> Skilled Nursing, Memory Support -> Memory Care, Assisted Living -> Assisted Living), so the mapping reproduces the CRM's own convention. Findlay and Erie list two offerings; the CRM has Assisted Living, the first one, on all three of those pairs. None of the website's offerings is Independent Living.
 - Proposals: none change care type on an existing account. The 6 new accounts get the mapped value. Two-offering locations are left as they are.
 - Chad's call: apply the translated care types to the 6 NEW accounts only, and leave existing accounts untouched.
 

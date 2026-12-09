@@ -20,6 +20,9 @@ def load_config():
         cfg = yaml.safe_load(fh)
     if cfg.get("not_on_site_status") not in VALID_STATUSES:
         raise ValueError(f"config not_on_site_status must be one of {VALID_STATUSES}")
+    bad = {k: v for k, v in cfg.get("care_type_map", {}).items() if v not in cfg.get("care_type_allowed", [])}
+    if bad:
+        raise ValueError(f"config care_type_map values must be existing CRM care_type values: {bad}")
     return cfg
 
 
