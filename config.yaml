@@ -1,0 +1,46 @@
+# Every rule and threshold lives here, so a live change is a one-line edit.
+
+base_url: https://analyst-assessment-production.up.railway.app
+api_prefix: /api/v1
+token_file: .token          # gitignored file holding only the token; or set CLIPBOARD_TOKEN
+page_size: 50
+
+# Website crawl
+start_pages: ["/", "/communities"]      # homepage AND directory (Findlay is homepage-only)
+detail_prefix: /communities/
+
+# The parent account every website location should sit under
+bellhaven_parent_name: "Bellhaven Senior Living (Parent Account)"
+
+# Matching gates: a CRM account is the same building only if ALL of these agree
+match_on: [street, city, state]          # ZIP is checked separately below
+# If street, city and state agree but ZIP differs, treat as "same building, ZIP typo"
+allow_zip_mismatch_as_fix: true
+# A billing street that is a PO Box can still be the same facility if name, city,
+# state and ZIP all agree exactly (billing addresses are often PO Boxes)
+accept_po_box_when_name_city_zip_match: true
+# Propose care_type fixes only when the website lists exactly one offering
+fix_care_type_single_offering: true
+
+# CHOW SOP (from the brief): BOTH must be true to preserve the old account
+chow_requires_revenue_gt: 0
+chow_requires_ar_gt: 0
+
+# What to do with Bellhaven children that are not on the website
+# We can't prove closed vs sold to an unknown owner, so flag rather than close.
+not_on_site_status: "Needs Review"      # brief: Active / Inactive / Needs Review
+# If another CRM account sits at the same address under a different parent, treat
+# it as the facility's new owner record (CHOW link instead of status change)
+link_not_on_site_to_same_address_account: true
+
+# Duplicate survivor priority (first wins)
+# (ties after all of these are flagged for human judgment)
+survivor_priority: [under_bellhaven, active, has_site_administrator, higher_revenue, more_contacts]
+
+# Map website care offerings to CRM care_type values
+care_type_map:
+  "Assisted Living": "Assisted Living"
+  "Memory Support": "Memory Care"
+  "Short-Term Rehabilitation & Nursing": "Skilled Nursing"
+
+decisions_db: decisions.db

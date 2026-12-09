@@ -1,0 +1,40 @@
+"""Write out/summary.md from out/proposals.json: counts, proposals safest -> riskiest, oddities."""
+import json
+
+from common import ROOT
+
+ODDITIES = """
+## Analyst notes: surprising or ambiguous data (written by hand after reviewing the Dec 8 run; re-check if the data changes)
+- **Findlay** is linked only from the homepage "New this year" notice, not the directory (directory says 34, homepage says 35). It already exists in the CRM with **no parent at all**.
+- **Kettering**: two accounts at 3313 Wilmington Pike (one under Harborview, one with no parent), zero revenue, no contacts on either. The survivor pick is a coin flip, so both proposals are marked needs_review.
+- **Sandusky**: a Bellhaven child (revenue 130,000, AR 5,200) that is not on the website, while "Millstone Care of Sandusky" sits at the same address under Millstone. Read as a sale to Millstone; per the CHOW SOP the old account is left alone and only `chow_current_account` is set to the existing Millstone account (no new account created, since one already exists).
+- **Alliance and Coldwater**: Bellhaven children not on the website and no other account at their address. Closed or sold to an unknown owner can't be told apart, so the proposal is `Needs Review` + note (parent unchanged). Switch `not_on_site_status` in config.yaml to `Inactive` if you judge them closed.
+- **Ashtabula**: CRM billing street is "PO Box 517"; name, city, state and ZIP match exactly and the website administrator (Ned Green) is a contact on it. Treated as a confident match with no change (a billing PO Box is legitimate).
+- **Union Square (New Albany)**: CRM has "Union Square Senior Living" at 240 Market St under Juniper Point, with a different administrator. Different street = different building, so a new account is proposed.
+- **Amberly Manor**: the website community is in Hudson, OH; the CRM "Amberly Manor" is in Colorado Springs, CO under Juniper Point. Same-name decoy, left alone; a new account is proposed.
+- **Owosso**: two Bellhaven children with the same name at the same address. The survivor is the one holding the website's administrator (Gloria Lambert). The losing copy has one active contact (Tricia Lindqvist) that you may want to re-link.
+- **Care types**: the website uses "Short-Term Rehabilitation & Nursing" and "Memory Support"; mapped to CRM "Skilled Nursing" and "Memory Care" (config.yaml `care_type_map`). Findlay and Erie list two offerings; their single CRM care_type is left as is.
+- Formatting-only address differences (Rd/Road, NW/Northwest) are treated as matches, not errors.
+"""
+
+
+def main():
+    """Render the markdown summary."""
+    r = json.loads((ROOT / "out" / "proposals.json").read_text())
+    lines = ["# Bellhaven reconciliation summary (read-only run)", "",
+             "## Inputs", *[f"- {k}: {v}" for k, v in r["inputs"].items()], "",
+             "## Counts per class", *[f"- {k}: {v}" for k, v in r["counts"].items()], "",
+             "## Proposals, safest (1) to riskiest (5)", "",
+             "| # | risk | class | account | change | id |", "|---|---|---|---|---|---|"]
+    for i, p in enumerate(r["proposals"], 1):
+        change = "; ".join(f"{c['method']} {c['path']} {json.dumps(c['body'])}" for c in p["api_calls"])
+        lines.append(f"| {i} | {p['risk']} | {p['class']} | {p['title'].split(': ', 1)[1]} | `{change}` | {p['proposal_id']} |")
+    lines += ["", "## Confident matches (no write needed)",
+              *[f"- {c['location']} = {c['account_name']} ({c['account_id']})" for c in r["confident_matches"]],
+              ODDITIES]
+    (ROOT / "out" / "summary.md").write_text("\n".join(lines), encoding="utf-8")
+    print("Wrote out/summary.md")
+
+
+if __name__ == "__main__":
+    main()

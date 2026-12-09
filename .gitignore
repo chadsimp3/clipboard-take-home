@@ -1,0 +1,8 @@
+.venv/
+.token
+.env
+__pycache__/
+data/
+out/
+decisions.db
+scratch/

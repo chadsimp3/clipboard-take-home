@@ -1,0 +1,3 @@
+# Run every day at 6:00 AM Eastern (server clock in America/New_York). Read-only steps only.
+CRON_TZ=America/New_York
+0 6 * * * cd /path/to/clipboard-take-home && ./run_daily.sh >> logs/daily.log 2>&1

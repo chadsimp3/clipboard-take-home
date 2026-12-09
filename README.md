@@ -1,0 +1,56 @@
+# Bellhaven CRM reconciliation (Clipboard take-home)
+
+Keeps the CRM's Bellhaven accounts in line with the Bellhaven website.
+A person approves every change; nothing writes without approval.
+
+## Files (read top to bottom)
+| file | job |
+|---|---|
+| `config.yaml` | every rule and threshold (edit here for live changes) |
+| `common.py` | config, token, CRM client (writes blocked unless `ENABLE_WRITES=1`), address normalizing |
+| `scrape.py` | crawl homepage + every directory page + every detail page -> `data/website_locations.json` |
+| `crm_pull.py` | GET all accounts + contacts (paginated) -> `data/crm_snapshot_<time>.json` and `data/crm_latest.json` |
+| `match.py` | match and classify -> `out/proposals.json` (skips anything already decided) |
+| `summary.py` | `out/summary.md`: counts, proposals safest -> riskiest, oddities |
+| `decisions.py` | SQLite `decisions.db`: approve / reject / escalate per proposal id |
+| `apply.py` | run one approved proposal's API calls, then read each field back |
+| `review_app.py` | local Flask review queue with Approve / Reject / Escalate |
+| `tests/test_rerun.py` | offline proof that a rerun proposes nothing new (fake CRM, scratch copy) |
+| `run_daily.sh`, `schedule/`, `.github/workflows/daily.yml` | daily schedule (read-only steps) |
+
+## Setup
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+echo "<your token>" > .token        # gitignored; or: export CLIPBOARD_TOKEN=...
+```
+
+## Run (read-only)
+```bash
+./run_daily.sh                      # scrape -> pull -> match -> summary
+.venv/bin/python tests/test_rerun.py
+.venv/bin/python review_app.py      # http://127.0.0.1:5000, Approve is refused while writes are off
+```
+
+## Turning writes on (only when reviewing for real)
+```bash
+ENABLE_WRITES=1 .venv/bin/python review_app.py
+```
+Approve runs the proposal's exact API calls, reads every changed field back with a GET,
+and records `approve` (or `approve_MISMATCH`) in `decisions.db`. Reject and Escalate only record.
+
+## How matching works
+1. Same building = normalized **street + city + state** agree (`St`=`Street`, `NW`=`Northwest`, case, punctuation). Name is evidence, never proof. Same-name accounts in other cities are left alone.
+2. ZIP differs but street/city/state agree -> ZIP fix. A PO Box billing street counts only if name, city, state and ZIP all match exactly.
+3. Several accounts at one address -> pick a survivor by `survivor_priority`; the rest get `duplicate_of_account` + `Inactive`. Ties go to `needs_review`.
+4. Survivor under the wrong parent -> **CHOW SOP**: if `lifetime_revenue > 0` AND `outstanding_ar > 0`, leave the old account untouched, create a new one under Bellhaven and set the old one's `chow_current_account`; otherwise re-parent directly.
+5. Website is the source of truth for name, ZIP and (single-offering) care type.
+6. No account at the address -> create under Bellhaven.
+7. Bellhaven children not on the site -> if another owner's account sits at the same address, link (CHOW) or mark duplicate; otherwise `Needs Review` + note.
+
+## Rerun safety
+- Proposal ids are a hash of (class, account, location, exact API calls), so the same item gets the same id every run, and decided ids are skipped.
+- After writes land, the data itself no longer triggers the rule (already re-parented, already marked duplicate, already CHOW-linked), so a fresh run is empty too. `tests/test_rerun.py` checks both.
+
+## Known limits
+- `decisions.db` is local. A hosted daily run would keep it in a shared database.
+- If a two-call CHOW proposal fails between the POST and the PATCH, fix it by hand before rerunning.
