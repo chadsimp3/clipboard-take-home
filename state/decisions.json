@@ -1,3 +1,2934 @@
 {
- "decisions": []
+ "decisions": [
+  {
+   "decided_at": "2026-12-09T19:06:48-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "0017MN2JYAJBDS8WQZ",
+    "api_calls": [
+     {
+      "body": {
+       "name": "Bellhaven Willow Creek"
+      },
+      "method": "PATCH",
+      "path": "/accounts/0017MN2JYAJBDS8WQZ"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven Willow Creek",
+      "before": "Sunny Acres Retirement Home",
+      "field": "name"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "0017MN2JYAJBDS8WQZ",
+      "billing_city": "Portage",
+      "billing_state": "MI",
+      "billing_street": "8060 Willow Creek Lane",
+      "billing_zip": "49024",
+      "care_type": "Memory Care",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Sunny Acres Retirement Home",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Bellhaven Senior Living (Parent Account)",
+      "phone": "(216) 898-7925",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Walt Mabry",
+      "care_offerings": [
+       "Memory Support"
+      ],
+      "city": "Portage",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven Willow Creek",
+      "phone": "(419) 394-5494",
+      "state": "MI",
+      "street": "8060 Willow Creek Ln",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-willow-creek",
+      "zip": "49024"
+     }
+    },
+    "flags": [
+     "Large rename (name similarity 0.24); address match is the proof"
+    ],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "name": "Sunny Acres Retirement Home",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "path": "/accounts/0017MN2JYAJBDS8WQZ"
+     }
+    ],
+    "proposal_id": "048341da1429",
+    "risk": 2,
+    "rule": "Website is source of truth for name",
+    "title": "needs_fix: Sunny Acres Retirement Home"
+   },
+   "proposal_id": "048341da1429",
+   "result": "[{\"path\": \"/accounts/0017MN2JYAJBDS8WQZ\", \"field\": \"name\", \"want\": \"Bellhaven Willow Creek\", \"got\": \"Bellhaven Willow Creek\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "name": "Sunny Acres Retirement Home"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/0017MN2JYAJBDS8WQZ",
+     "record_id": "0017MN2JYAJBDS8WQZ"
+    }
+   ],
+   "seq": 12,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:54-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": null,
+    "api_calls": [
+     {
+      "body": {
+       "billing_city": "Batavia",
+       "billing_state": "OH",
+       "billing_street": "2000 Hospital Dr",
+       "billing_zip": "45103",
+       "care_type": "Skilled Nursing",
+       "name": "Bellhaven of Batavia",
+       "note": "Created from Bellhaven website; no CRM account at this address.",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "method": "POST",
+      "path": "/accounts"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven of Batavia",
+      "before": null,
+      "field": "name"
+     },
+     {
+      "after": "0015QAPLGS3FVYEEEM",
+      "before": null,
+      "field": "parent_id"
+     },
+     {
+      "after": "2000 Hospital Dr",
+      "before": null,
+      "field": "billing_street"
+     },
+     {
+      "after": "Batavia",
+      "before": null,
+      "field": "billing_city"
+     },
+     {
+      "after": "OH",
+      "before": null,
+      "field": "billing_state"
+     },
+     {
+      "after": "45103",
+      "before": null,
+      "field": "billing_zip"
+     },
+     {
+      "after": "Active",
+      "before": null,
+      "field": "status"
+     },
+     {
+      "after": "Created from Bellhaven website; no CRM account at this address.",
+      "before": null,
+      "field": "note"
+     },
+     {
+      "after": "Skilled Nursing",
+      "before": null,
+      "field": "care_type"
+     }
+    ],
+    "class": "create",
+    "evidence": {
+     "website": {
+      "administrator": "Elaine Lindqvist",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Batavia",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven of Batavia",
+      "phone": "(231) 698-3092",
+      "state": "OH",
+      "street": "2000 Hospital Dr",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-batavia",
+      "zip": "45103"
+     }
+    },
+    "flags": [],
+    "preconditions": [],
+    "proposal_id": "148ad7d585ed",
+    "risk": 4,
+    "rule": "No CRM account at this street/city/state; create under Bellhaven parent",
+    "title": "create: Bellhaven of Batavia"
+   },
+   "proposal_id": "148ad7d585ed",
+   "result": "[{\"path\": \"/accounts/001A78F7FA8CCF83FC\", \"field\": \"name\", \"want\": \"Bellhaven of Batavia\", \"got\": \"Bellhaven of Batavia\", \"ok\": true}, {\"path\": \"/accounts/001A78F7FA8CCF83FC\", \"field\": \"parent_id\", \"want\": \"0015QAPLGS3FVYEEEM\", \"got\": \"0015QAPLGS3FVYEEEM\", \"ok\": true}, {\"path\": \"/accounts/001A78F7FA8CCF83FC\", \"field\": \"billing_street\", \"want\": \"2000 Hospital Dr\", \"got\": \"2000 Hospital Dr\", \"ok\": true}, {\"path\": \"/accounts/001A78F7FA8CCF83FC\", \"field\": \"billing_city\", \"want\": \"Batavia\", \"got\": \"Batavia\", \"ok\": true}, {\"path\": \"/accounts/001A78F7FA8CCF83FC\", \"field\": \"billing_state\", \"want\": \"OH\", \"got\": \"OH\", \"ok\": true}, {\"path\": \"/accounts/001A78F7FA8CCF83FC\", \"field\": \"billing_zip\", \"want\": \"45103\", \"got\": \"45103\", \"ok\": true}, {\"path\": \"/accounts/001A78F7FA8CCF83FC\", \"field\": \"status\", \"want\": \"Active\", \"got\": \"Active\", \"ok\": true}, {\"path\": \"/accounts/001A78F7FA8CCF83FC\", \"field\": \"note\", \"want\": \"Created from Bellhaven website; no CRM account at this address.\", \"got\": \"Created from Bellhaven website; no CRM account at this address.\", \"ok\": true}, {\"path\": \"/accounts/001A78F7FA8CCF83FC\", \"field\": \"care_type\", \"want\": \"Skilled Nursing\", \"got\": \"Skilled Nursing\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": null,
+     "call": 0,
+     "existed_before": false,
+     "method": "POST",
+     "path": "/accounts",
+     "record_id": "001A78F7FA8CCF83FC",
+     "undo": {
+      "body": {
+       "status": "Inactive"
+      },
+      "method": "PATCH",
+      "note": "Undo of a create: mark Inactive (no delete in the API). Run by hand only.",
+      "path": "/accounts/001A78F7FA8CCF83FC",
+      "record_id": "001A78F7FA8CCF83FC"
+     }
+    }
+   ],
+   "seq": 21,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:38-05:00",
+   "decided_at_ms": null,
+   "decision": "escalate",
+   "proposal": {
+    "account_id": "001U6RW32TY0WSXZZB",
+    "api_calls": [
+     {
+      "body": {
+       "billing_city": "Tiffin",
+       "billing_state": "OH",
+       "billing_street": "45 St Lawrence Dr",
+       "billing_zip": "44883",
+       "care_type": "Skilled Nursing",
+       "name": "Bellhaven of Tiffin",
+       "note": "CHOW: replaces 001U6RW32TY0WSXZZB (old owner Cedar Trail Communities (Parent Account)).",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "method": "POST",
+      "path": "/accounts"
+     },
+     {
+      "body": {
+       "chow_current_account": "<new_account_id from call 1>"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001U6RW32TY0WSXZZB"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven of Tiffin",
+      "before": null,
+      "field": "NEW.name"
+     },
+     {
+      "after": "0015QAPLGS3FVYEEEM",
+      "before": null,
+      "field": "NEW.parent_id"
+     },
+     {
+      "after": "45 St Lawrence Dr",
+      "before": null,
+      "field": "NEW.billing_street"
+     },
+     {
+      "after": "Tiffin",
+      "before": null,
+      "field": "NEW.billing_city"
+     },
+     {
+      "after": "OH",
+      "before": null,
+      "field": "NEW.billing_state"
+     },
+     {
+      "after": "44883",
+      "before": null,
+      "field": "NEW.billing_zip"
+     },
+     {
+      "after": "Active",
+      "before": null,
+      "field": "NEW.status"
+     },
+     {
+      "after": "CHOW: replaces 001U6RW32TY0WSXZZB (old owner Cedar Trail Communities (Parent Account)).",
+      "before": null,
+      "field": "NEW.note"
+     },
+     {
+      "after": "Skilled Nursing",
+      "before": null,
+      "field": "NEW.care_type"
+     },
+     {
+      "after": "<new_account_id from call 1>",
+      "before": "",
+      "field": "OLD.chow_current_account"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "001U6RW32TY0WSXZZB",
+      "billing_city": "Tiffin",
+      "billing_state": "OH",
+      "billing_street": "45 St Lawrence Dr",
+      "billing_zip": "44883",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 84000,
+      "name": "Bellhaven of Tiffin",
+      "note": "",
+      "outstanding_ar": 12400,
+      "parent_name": "Cedar Trail Communities (Parent Account)",
+      "phone": "(614) 829-9278",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Walt Osei",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Tiffin",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven of Tiffin",
+      "phone": "(260) 589-2589",
+      "state": "OH",
+      "street": "45 St Lawrence Dr",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-tiffin",
+      "zip": "44883"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "parent_id": "001FWSQ30SFW6S7604",
+       "status": "Active"
+      },
+      "path": "/accounts/001U6RW32TY0WSXZZB"
+     }
+    ],
+    "proposal_id": "188353cfdca9",
+    "risk": 4,
+    "rule": "CHOW SOP: wrong parent (Cedar Trail Communities (Parent Account)) AND revenue 84000 > 0 AND AR 12400 > 0 -> keep old, create new, link",
+    "title": "needs_fix: Bellhaven of Tiffin"
+   },
+   "proposal_id": "188353cfdca9",
+   "result": "",
+   "reviewer": "Chad Simpson",
+   "seq": 3,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:54-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": null,
+    "api_calls": [
+     {
+      "body": {
+       "billing_city": "Carlisle",
+       "billing_state": "PA",
+       "billing_street": "640 Walnut Bottom Rd",
+       "billing_zip": "17015",
+       "care_type": "Skilled Nursing",
+       "name": "Bellhaven of Carlisle",
+       "note": "Created from Bellhaven website; no CRM account at this address.",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "method": "POST",
+      "path": "/accounts"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven of Carlisle",
+      "before": null,
+      "field": "name"
+     },
+     {
+      "after": "0015QAPLGS3FVYEEEM",
+      "before": null,
+      "field": "parent_id"
+     },
+     {
+      "after": "640 Walnut Bottom Rd",
+      "before": null,
+      "field": "billing_street"
+     },
+     {
+      "after": "Carlisle",
+      "before": null,
+      "field": "billing_city"
+     },
+     {
+      "after": "PA",
+      "before": null,
+      "field": "billing_state"
+     },
+     {
+      "after": "17015",
+      "before": null,
+      "field": "billing_zip"
+     },
+     {
+      "after": "Active",
+      "before": null,
+      "field": "status"
+     },
+     {
+      "after": "Created from Bellhaven website; no CRM account at this address.",
+      "before": null,
+      "field": "note"
+     },
+     {
+      "after": "Skilled Nursing",
+      "before": null,
+      "field": "care_type"
+     }
+    ],
+    "class": "create",
+    "evidence": {
+     "website": {
+      "administrator": "Ken Ashby",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Carlisle",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven of Carlisle",
+      "phone": "(260) 386-7765",
+      "state": "PA",
+      "street": "640 Walnut Bottom Rd",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-carlisle",
+      "zip": "17015"
+     }
+    },
+    "flags": [],
+    "preconditions": [],
+    "proposal_id": "1b8bf6585a67",
+    "risk": 4,
+    "rule": "No CRM account at this street/city/state; create under Bellhaven parent",
+    "title": "create: Bellhaven of Carlisle"
+   },
+   "proposal_id": "1b8bf6585a67",
+   "result": "[{\"path\": \"/accounts/00183F6FA76E0F2747\", \"field\": \"name\", \"want\": \"Bellhaven of Carlisle\", \"got\": \"Bellhaven of Carlisle\", \"ok\": true}, {\"path\": \"/accounts/00183F6FA76E0F2747\", \"field\": \"parent_id\", \"want\": \"0015QAPLGS3FVYEEEM\", \"got\": \"0015QAPLGS3FVYEEEM\", \"ok\": true}, {\"path\": \"/accounts/00183F6FA76E0F2747\", \"field\": \"billing_street\", \"want\": \"640 Walnut Bottom Rd\", \"got\": \"640 Walnut Bottom Rd\", \"ok\": true}, {\"path\": \"/accounts/00183F6FA76E0F2747\", \"field\": \"billing_city\", \"want\": \"Carlisle\", \"got\": \"Carlisle\", \"ok\": true}, {\"path\": \"/accounts/00183F6FA76E0F2747\", \"field\": \"billing_state\", \"want\": \"PA\", \"got\": \"PA\", \"ok\": true}, {\"path\": \"/accounts/00183F6FA76E0F2747\", \"field\": \"billing_zip\", \"want\": \"17015\", \"got\": \"17015\", \"ok\": true}, {\"path\": \"/accounts/00183F6FA76E0F2747\", \"field\": \"status\", \"want\": \"Active\", \"got\": \"Active\", \"ok\": true}, {\"path\": \"/accounts/00183F6FA76E0F2747\", \"field\": \"note\", \"want\": \"Created from Bellhaven website; no CRM account at this address.\", \"got\": \"Created from Bellhaven website; no CRM account at this address.\", \"ok\": true}, {\"path\": \"/accounts/00183F6FA76E0F2747\", \"field\": \"care_type\", \"want\": \"Skilled Nursing\", \"got\": \"Skilled Nursing\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": null,
+     "call": 0,
+     "existed_before": false,
+     "method": "POST",
+     "path": "/accounts",
+     "record_id": "00183F6FA76E0F2747",
+     "undo": {
+      "body": {
+       "status": "Inactive"
+      },
+      "method": "PATCH",
+      "note": "Undo of a create: mark Inactive (no delete in the API). Run by hand only.",
+      "path": "/accounts/00183F6FA76E0F2747",
+      "record_id": "00183F6FA76E0F2747"
+     }
+    }
+   ],
+   "seq": 22,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:51-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001BLYF02K97SZLZHH",
+    "api_calls": [
+     {
+      "body": {
+       "duplicate_of_account": "001CVBBCSDM7YHN220",
+       "note": "Duplicate of 001CVBBCSDM7YHN220 (Bellhaven Shores of Erie), same address.",
+       "status": "Inactive"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001BLYF02K97SZLZHH"
+     }
+    ],
+    "changes": [
+     {
+      "after": "001CVBBCSDM7YHN220",
+      "before": "",
+      "field": "duplicate_of_account"
+     },
+     {
+      "after": "Inactive",
+      "before": "Active",
+      "field": "status"
+     },
+     {
+      "after": "Duplicate of 001CVBBCSDM7YHN220 (Bellhaven Shores of Erie), same address.",
+      "before": "",
+      "field": "note"
+     }
+    ],
+    "class": "duplicate",
+    "evidence": {
+     "crm": {
+      "account_id": "001BLYF02K97SZLZHH",
+      "billing_city": "Erie",
+      "billing_state": "PA",
+      "billing_street": "4930 West Lake Road",
+      "billing_zip": "16505",
+      "care_type": "Assisted Living",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Harborview Shores of Erie",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Harborview Care Group (Parent Account)",
+      "phone": "(517) 775-8456",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Angela Quinn",
+      "care_offerings": [
+       "Assisted Living",
+       "Memory Support"
+      ],
+      "city": "Erie",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven Shores of Erie",
+      "phone": "(614) 792-9343",
+      "state": "PA",
+      "street": "4930 W Lake Rd",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-shores-of-erie",
+      "zip": "16505"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "note": "",
+       "parent_id": "001FJZYHR7MLFMNPLL",
+       "status": "Active"
+      },
+      "path": "/accounts/001BLYF02K97SZLZHH"
+     }
+    ],
+    "proposal_id": "1d92d2e9f9f5",
+    "risk": 3,
+    "rule": "Same street/city/state as surviving account; set duplicate_of_account + Inactive",
+    "title": "duplicate: Harborview Shores of Erie"
+   },
+   "proposal_id": "1d92d2e9f9f5",
+   "result": "[{\"path\": \"/accounts/001BLYF02K97SZLZHH\", \"field\": \"duplicate_of_account\", \"want\": \"001CVBBCSDM7YHN220\", \"got\": \"001CVBBCSDM7YHN220\", \"ok\": true}, {\"path\": \"/accounts/001BLYF02K97SZLZHH\", \"field\": \"status\", \"want\": \"Inactive\", \"got\": \"Inactive\", \"ok\": true}, {\"path\": \"/accounts/001BLYF02K97SZLZHH\", \"field\": \"note\", \"want\": \"Duplicate of 001CVBBCSDM7YHN220 (Bellhaven Shores of Erie), same address.\", \"got\": \"Duplicate of 001CVBBCSDM7YHN220 (Bellhaven Shores of Erie), same address.\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "duplicate_of_account": "",
+      "note": "",
+      "status": "Active"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001BLYF02K97SZLZHH",
+     "record_id": "001BLYF02K97SZLZHH"
+    }
+   ],
+   "seq": 15,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:55-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001WR41PYNWXCAE2X4",
+    "api_calls": [
+     {
+      "body": {
+       "duplicate_of_account": "0016KTS1UAWBRXS09J",
+       "note": "Duplicate of 0016KTS1UAWBRXS09J (Bellhaven of Kettering), same address.",
+       "status": "Inactive"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001WR41PYNWXCAE2X4"
+     }
+    ],
+    "changes": [
+     {
+      "after": "0016KTS1UAWBRXS09J",
+      "before": "",
+      "field": "duplicate_of_account"
+     },
+     {
+      "after": "Inactive",
+      "before": "Active",
+      "field": "status"
+     },
+     {
+      "after": "Duplicate of 0016KTS1UAWBRXS09J (Bellhaven of Kettering), same address.",
+      "before": "",
+      "field": "note"
+     }
+    ],
+    "class": "needs_review",
+    "evidence": {
+     "crm": {
+      "account_id": "001WR41PYNWXCAE2X4",
+      "billing_city": "Kettering",
+      "billing_state": "OH",
+      "billing_street": "3313 Wilmington Pike",
+      "billing_zip": "45429",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Kettering Care Centre",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Harborview Care Group (Parent Account)",
+      "phone": "(419) 600-2603",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Priya Ashby",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Kettering",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven of Kettering",
+      "phone": "(231) 269-5449",
+      "state": "OH",
+      "street": "3313 Wilmington Pike",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-kettering",
+      "zip": "45429"
+     }
+    },
+    "flags": [
+     "Duplicate survivor was a tie on every priority rule (lowest account_id kept); pick checked by a human"
+    ],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "note": "",
+       "parent_id": "001FJZYHR7MLFMNPLL",
+       "status": "Active"
+      },
+      "path": "/accounts/001WR41PYNWXCAE2X4"
+     }
+    ],
+    "proposal_id": "21443cf21ac9",
+    "risk": 5,
+    "rule": "Same street/city/state as surviving account; set duplicate_of_account + Inactive",
+    "title": "needs_review: Kettering Care Centre"
+   },
+   "proposal_id": "21443cf21ac9",
+   "result": "[{\"path\": \"/accounts/001WR41PYNWXCAE2X4\", \"field\": \"duplicate_of_account\", \"want\": \"0016KTS1UAWBRXS09J\", \"got\": \"0016KTS1UAWBRXS09J\", \"ok\": true}, {\"path\": \"/accounts/001WR41PYNWXCAE2X4\", \"field\": \"status\", \"want\": \"Inactive\", \"got\": \"Inactive\", \"ok\": true}, {\"path\": \"/accounts/001WR41PYNWXCAE2X4\", \"field\": \"note\", \"want\": \"Duplicate of 0016KTS1UAWBRXS09J (Bellhaven of Kettering), same address.\", \"got\": \"Duplicate of 0016KTS1UAWBRXS09J (Bellhaven of Kettering), same address.\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "duplicate_of_account": "",
+      "note": "",
+      "status": "Active"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001WR41PYNWXCAE2X4",
+     "record_id": "001WR41PYNWXCAE2X4"
+    }
+   ],
+   "seq": 24,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:46-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001RJ0D7Z5MAZN5HX5",
+    "api_calls": [
+     {
+      "body": {
+       "name": "Bellhaven Healthcare Centre of Ashland"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001RJ0D7Z5MAZN5HX5"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven Healthcare Centre of Ashland",
+      "before": "Bellhaven Health Care Center of Ashland",
+      "field": "name"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "001RJ0D7Z5MAZN5HX5",
+      "billing_city": "Ashland",
+      "billing_state": "OH",
+      "billing_street": "1631 Claremont Ave",
+      "billing_zip": "44805",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Bellhaven Health Care Center of Ashland",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Bellhaven Senior Living (Parent Account)",
+      "phone": "(734) 319-7813",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Carla Okafor",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Ashland",
+      "found_on": [
+       "/communities",
+       "/communities?page=1"
+      ],
+      "name": "Bellhaven Healthcare Centre of Ashland",
+      "phone": "(517) 314-5115",
+      "state": "OH",
+      "street": "1631 Claremont Ave",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-healthcare-centre-of-ashland",
+      "zip": "44805"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "name": "Bellhaven Health Care Center of Ashland",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "path": "/accounts/001RJ0D7Z5MAZN5HX5"
+     }
+    ],
+    "proposal_id": "2bc7058b4c16",
+    "risk": 1,
+    "rule": "Website is source of truth for name",
+    "title": "needs_fix: Bellhaven Health Care Center of Ashland"
+   },
+   "proposal_id": "2bc7058b4c16",
+   "result": "[{\"path\": \"/accounts/001RJ0D7Z5MAZN5HX5\", \"field\": \"name\", \"want\": \"Bellhaven Healthcare Centre of Ashland\", \"got\": \"Bellhaven Healthcare Centre of Ashland\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "name": "Bellhaven Health Care Center of Ashland"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001RJ0D7Z5MAZN5HX5",
+     "record_id": "001RJ0D7Z5MAZN5HX5"
+    }
+   ],
+   "seq": 6,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T12:36:18-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001CF3LDWVRGL09P4F",
+    "api_calls": [
+     {
+      "body": {
+       "billing_zip": "45662"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001CF3LDWVRGL09P4F"
+     }
+    ],
+    "changes": [
+     {
+      "after": "45662",
+      "before": "45626",
+      "field": "billing_zip"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "001CF3LDWVRGL09P4F",
+      "billing_city": "Portsmouth",
+      "billing_state": "OH",
+      "billing_street": "2222 Gallia St",
+      "billing_zip": "45626",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Bellhaven of Portsmouth",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Bellhaven Senior Living (Parent Account)",
+      "phone": "(330) 431-2495",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Tanya Quinn",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Portsmouth",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven of Portsmouth",
+      "phone": "(330) 431-2495",
+      "state": "OH",
+      "street": "2222 Gallia St",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-portsmouth",
+      "zip": "45662"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "billing_zip": "45626",
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "path": "/accounts/001CF3LDWVRGL09P4F"
+     }
+    ],
+    "proposal_id": "34b5e495076a",
+    "risk": 1,
+    "rule": "Website is source of truth for billing_zip",
+    "title": "needs_fix: Bellhaven of Portsmouth"
+   },
+   "proposal_id": "34b5e495076a",
+   "result": "[{\"path\": \"/accounts/001CF3LDWVRGL09P4F\", \"field\": \"billing_zip\", \"want\": \"45662\", \"got\": \"45662\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "billing_zip": "45626"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001CF3LDWVRGL09P4F",
+     "record_id": "001CF3LDWVRGL09P4F"
+    }
+   ],
+   "seq": 1,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:52-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001LGFPBJY4N9MB6KL",
+    "api_calls": [
+     {
+      "body": {
+       "parent_id": "0015QAPLGS3FVYEEEM"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001LGFPBJY4N9MB6KL"
+     }
+    ],
+    "changes": [
+     {
+      "after": "0015QAPLGS3FVYEEEM",
+      "before": "001FJZYHR7MLFMNPLL",
+      "field": "parent_id"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "001LGFPBJY4N9MB6KL",
+      "billing_city": "Lima",
+      "billing_state": "OH",
+      "billing_street": "3115 N Cole St",
+      "billing_zip": "45801",
+      "care_type": "Assisted Living",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 47000,
+      "name": "Bellhaven Crossings of Lima",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Harborview Care Group (Parent Account)",
+      "phone": "(734) 872-9575",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Tricia Fitch",
+      "care_offerings": [
+       "Assisted Living"
+      ],
+      "city": "Lima",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven Crossings of Lima",
+      "phone": "(231) 539-3617",
+      "state": "OH",
+      "street": "3115 N Cole St",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-crossings-of-lima",
+      "zip": "45801"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "parent_id": "001FJZYHR7MLFMNPLL",
+       "status": "Active"
+      },
+      "path": "/accounts/001LGFPBJY4N9MB6KL"
+     }
+    ],
+    "proposal_id": "4d7e0b74680e",
+    "risk": 3,
+    "rule": "Wrong parent (Harborview Care Group (Parent Account)); revenue 47000 / AR 0 not both > 0 -> re-parent directly",
+    "title": "needs_fix: Bellhaven Crossings of Lima"
+   },
+   "proposal_id": "4d7e0b74680e",
+   "result": "[{\"path\": \"/accounts/001LGFPBJY4N9MB6KL\", \"field\": \"parent_id\", \"want\": \"0015QAPLGS3FVYEEEM\", \"got\": \"0015QAPLGS3FVYEEEM\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "parent_id": "001FJZYHR7MLFMNPLL"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001LGFPBJY4N9MB6KL",
+     "record_id": "001LGFPBJY4N9MB6KL"
+    }
+   ],
+   "seq": 17,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:56-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001B7XZAA3AFALS9GP",
+    "api_calls": [
+     {
+      "body": {
+       "duplicate_of_account": "0016KTS1UAWBRXS09J",
+       "note": "Duplicate of 0016KTS1UAWBRXS09J (Bellhaven of Kettering), same address.",
+       "status": "Inactive"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001B7XZAA3AFALS9GP"
+     }
+    ],
+    "changes": [
+     {
+      "after": "0016KTS1UAWBRXS09J",
+      "before": "",
+      "field": "duplicate_of_account"
+     },
+     {
+      "after": "Inactive",
+      "before": "Active",
+      "field": "status"
+     },
+     {
+      "after": "Duplicate of 0016KTS1UAWBRXS09J (Bellhaven of Kettering), same address.",
+      "before": "",
+      "field": "note"
+     }
+    ],
+    "class": "needs_review",
+    "evidence": {
+     "crm": {
+      "account_id": "001B7XZAA3AFALS9GP",
+      "billing_city": "Kettering",
+      "billing_state": "OH",
+      "billing_street": "3313 Wilmington Pk",
+      "billing_zip": "45429",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Kettering Senior Campus",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Cedar Trail Communities (Parent Account)",
+      "phone": "(517) 646-8751",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Priya Ashby",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Kettering",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven of Kettering",
+      "phone": "(231) 269-5449",
+      "state": "OH",
+      "street": "3313 Wilmington Pike",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-kettering",
+      "zip": "45429"
+     }
+    },
+    "flags": [
+     "Duplicate survivor was a tie on every priority rule (lowest account_id kept); pick checked by a human"
+    ],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "note": "",
+       "parent_id": "001FWSQ30SFW6S7604",
+       "status": "Active"
+      },
+      "path": "/accounts/001B7XZAA3AFALS9GP"
+     }
+    ],
+    "proposal_id": "54c4bc066011",
+    "risk": 5,
+    "rule": "Same street/city/state as surviving account; set duplicate_of_account + Inactive",
+    "title": "needs_review: Kettering Senior Campus"
+   },
+   "proposal_id": "54c4bc066011",
+   "result": "[{\"path\": \"/accounts/001B7XZAA3AFALS9GP\", \"field\": \"duplicate_of_account\", \"want\": \"0016KTS1UAWBRXS09J\", \"got\": \"0016KTS1UAWBRXS09J\", \"ok\": true}, {\"path\": \"/accounts/001B7XZAA3AFALS9GP\", \"field\": \"status\", \"want\": \"Inactive\", \"got\": \"Inactive\", \"ok\": true}, {\"path\": \"/accounts/001B7XZAA3AFALS9GP\", \"field\": \"note\", \"want\": \"Duplicate of 0016KTS1UAWBRXS09J (Bellhaven of Kettering), same address.\", \"got\": \"Duplicate of 0016KTS1UAWBRXS09J (Bellhaven of Kettering), same address.\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "duplicate_of_account": "",
+      "note": "",
+      "status": "Active"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001B7XZAA3AFALS9GP",
+     "record_id": "001B7XZAA3AFALS9GP"
+    }
+   ],
+   "seq": 25,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:49-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "0011AB44D05WLA9HTX",
+    "api_calls": [
+     {
+      "body": {
+       "duplicate_of_account": "001U1750VLVJAGG1S5",
+       "note": "Duplicate of 001U1750VLVJAGG1S5 (Bellhaven Gardens of Monroe), same address.",
+       "status": "Inactive"
+      },
+      "method": "PATCH",
+      "path": "/accounts/0011AB44D05WLA9HTX"
+     }
+    ],
+    "changes": [
+     {
+      "after": "001U1750VLVJAGG1S5",
+      "before": "",
+      "field": "duplicate_of_account"
+     },
+     {
+      "after": "Inactive",
+      "before": "Active",
+      "field": "status"
+     },
+     {
+      "after": "Duplicate of 001U1750VLVJAGG1S5 (Bellhaven Gardens of Monroe), same address.",
+      "before": "",
+      "field": "note"
+     }
+    ],
+    "class": "duplicate",
+    "evidence": {
+     "crm": {
+      "account_id": "0011AB44D05WLA9HTX",
+      "billing_city": "Monroe",
+      "billing_state": "MI",
+      "billing_street": "750 Stewart Road",
+      "billing_zip": "48162",
+      "care_type": "Assisted Living",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Cedar Trail of Monroe",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Cedar Trail Communities (Parent Account)",
+      "phone": "(216) 748-7799",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Phil Mabry",
+      "care_offerings": [
+       "Assisted Living"
+      ],
+      "city": "Monroe",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven Gardens of Monroe",
+      "phone": "(814) 412-2218",
+      "state": "MI",
+      "street": "750 Stewart Rd",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-gardens-of-monroe",
+      "zip": "48162"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "note": "",
+       "parent_id": "001FWSQ30SFW6S7604",
+       "status": "Active"
+      },
+      "path": "/accounts/0011AB44D05WLA9HTX"
+     }
+    ],
+    "proposal_id": "68a6269a9644",
+    "risk": 3,
+    "rule": "Same street/city/state as surviving account; set duplicate_of_account + Inactive",
+    "title": "duplicate: Cedar Trail of Monroe"
+   },
+   "proposal_id": "68a6269a9644",
+   "result": "[{\"path\": \"/accounts/0011AB44D05WLA9HTX\", \"field\": \"duplicate_of_account\", \"want\": \"001U1750VLVJAGG1S5\", \"got\": \"001U1750VLVJAGG1S5\", \"ok\": true}, {\"path\": \"/accounts/0011AB44D05WLA9HTX\", \"field\": \"status\", \"want\": \"Inactive\", \"got\": \"Inactive\", \"ok\": true}, {\"path\": \"/accounts/0011AB44D05WLA9HTX\", \"field\": \"note\", \"want\": \"Duplicate of 001U1750VLVJAGG1S5 (Bellhaven Gardens of Monroe), same address.\", \"got\": \"Duplicate of 001U1750VLVJAGG1S5 (Bellhaven Gardens of Monroe), same address.\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "duplicate_of_account": "",
+      "note": "",
+      "status": "Active"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/0011AB44D05WLA9HTX",
+     "record_id": "0011AB44D05WLA9HTX"
+    }
+   ],
+   "seq": 13,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:57-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001SXSF4ELF0Z2LGDM",
+    "api_calls": [
+     {
+      "body": {
+       "chow_current_account": "0017JP8Z1UQ763BVK3"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001SXSF4ELF0Z2LGDM"
+     }
+    ],
+    "changes": [
+     {
+      "after": "0017JP8Z1UQ763BVK3",
+      "before": "",
+      "field": "chow_current_account"
+     }
+    ],
+    "class": "not_on_site",
+    "evidence": {
+     "crm": {
+      "account_id": "001SXSF4ELF0Z2LGDM",
+      "billing_city": "Sandusky",
+      "billing_state": "OH",
+      "billing_street": "2715 Columbus Ave",
+      "billing_zip": "44870",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 130000,
+      "name": "Bellhaven of Sandusky",
+      "note": "",
+      "outstanding_ar": 5200,
+      "parent_name": "Bellhaven Senior Living (Parent Account)",
+      "phone": "(260) 212-1086",
+      "status": "Active"
+     }
+    },
+    "flags": [
+     "Not on homepage or any directory page",
+     "Same address exists under Millstone Health Partners (Parent Account): Millstone Care of Sandusky (0017JP8Z1UQ763BVK3)",
+     "Evidence for sale: exact same street, city and state (2715 Columbus Ave, Sandusky, OH).",
+     "Care type: Skilled Nursing (old) vs Skilled Nursing (new owner's record).",
+     "New owner's parent has 1 account(s) in the CRM; this is its only one.",
+     "Contacts: old account 1 (Frank Dietz / Director of Nursing); new owner's account 0.",
+     "Phone: old (260) 212-1086 vs new (614) 307-3608 (different).",
+     "NOT in the data: any sale record, any website mention, any date. The sale is inferred from the address alone; the old account is preserved either way."
+    ],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "path": "/accounts/001SXSF4ELF0Z2LGDM"
+     }
+    ],
+    "proposal_id": "68f7c5def757",
+    "risk": 5,
+    "rule": "Sold to Millstone Health Partners (Parent Account); revenue 130000 AND AR 5200 > 0 -> CHOW SOP: leave old untouched; the new-owner account under the correct parent already exists, so no second account is created; set chow_current_account on the OLD account to its id",
+    "title": "not_on_site: Bellhaven of Sandusky"
+   },
+   "proposal_id": "68f7c5def757",
+   "result": "[{\"path\": \"/accounts/001SXSF4ELF0Z2LGDM\", \"field\": \"chow_current_account\", \"want\": \"0017JP8Z1UQ763BVK3\", \"got\": \"0017JP8Z1UQ763BVK3\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "chow_current_account": ""
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001SXSF4ELF0Z2LGDM",
+     "record_id": "001SXSF4ELF0Z2LGDM"
+    }
+   ],
+   "seq": 28,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:46-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001TZCSTBZFM6K5BGN",
+    "api_calls": [
+     {
+      "body": {
+       "name": "Bellhaven Rehabilitation & Nursing of Grove City"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001TZCSTBZFM6K5BGN"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven Rehabilitation & Nursing of Grove City",
+      "before": "Bellhaven Rehab and Nursing of Grove City",
+      "field": "name"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "001TZCSTBZFM6K5BGN",
+      "billing_city": "Grove City",
+      "billing_state": "OH",
+      "billing_street": "3985 Broadway",
+      "billing_zip": "43123",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Bellhaven Rehab and Nursing of Grove City",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Bellhaven Senior Living (Parent Account)",
+      "phone": "(614) 555-7729",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Marie Vogel",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Grove City",
+      "found_on": [
+       "/communities",
+       "/communities?page=1"
+      ],
+      "name": "Bellhaven Rehabilitation & Nursing of Grove City",
+      "phone": "(614) 555-7729",
+      "state": "OH",
+      "street": "3985 Broadway",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-rehabilitation-nursing-of-grove-city",
+      "zip": "43123"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "name": "Bellhaven Rehab and Nursing of Grove City",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "path": "/accounts/001TZCSTBZFM6K5BGN"
+     }
+    ],
+    "proposal_id": "6bb0e9c5301d",
+    "risk": 1,
+    "rule": "Website is source of truth for name",
+    "title": "needs_fix: Bellhaven Rehab and Nursing of Grove City"
+   },
+   "proposal_id": "6bb0e9c5301d",
+   "result": "[{\"path\": \"/accounts/001TZCSTBZFM6K5BGN\", \"field\": \"name\", \"want\": \"Bellhaven Rehabilitation & Nursing of Grove City\", \"got\": \"Bellhaven Rehabilitation & Nursing of Grove City\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "name": "Bellhaven Rehab and Nursing of Grove City"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001TZCSTBZFM6K5BGN",
+     "record_id": "001TZCSTBZFM6K5BGN"
+    }
+   ],
+   "seq": 7,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:53-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001UKEFGADQ8YCZ4YM",
+    "api_calls": [
+     {
+      "body": {
+       "parent_id": "0015QAPLGS3FVYEEEM"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001UKEFGADQ8YCZ4YM"
+     }
+    ],
+    "changes": [
+     {
+      "after": "0015QAPLGS3FVYEEEM",
+      "before": "",
+      "field": "parent_id"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "001UKEFGADQ8YCZ4YM",
+      "billing_city": "Findlay",
+      "billing_state": "OH",
+      "billing_street": "1800 N Blanchard St",
+      "billing_zip": "45840",
+      "care_type": "Assisted Living",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 22000,
+      "name": "Bellhaven Meadows of Findlay",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "",
+      "phone": "(330) 975-2492",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Sam Pruitt",
+      "care_offerings": [
+       "Assisted Living",
+       "Memory Support"
+      ],
+      "city": "Findlay",
+      "found_on": [
+       "/"
+      ],
+      "name": "Bellhaven Meadows of Findlay",
+      "phone": "(231) 533-2969",
+      "state": "OH",
+      "street": "1800 N Blanchard St",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-meadows-of-findlay",
+      "zip": "45840"
+     }
+    },
+    "flags": [
+     "Listed on the homepage only (/), not on any directory page. Backed by: exact same name; exact same street, city, state and ZIP; its own detail page (bellhaven-meadows-of-findlay) with address, care offerings and administrator; the site administrator Sam Pruitt is an active contact on the CRM account; phone: website (231) 533-2969 vs CRM (330) 975-2492 (shown only; phone is not used to match and is not overwritten)"
+    ],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "parent_id": "",
+       "status": "Active"
+      },
+      "path": "/accounts/001UKEFGADQ8YCZ4YM"
+     }
+    ],
+    "proposal_id": "81a176ee3b36",
+    "risk": 3,
+    "rule": "Wrong parent (none); revenue 22000 / AR 0 not both > 0 -> re-parent directly",
+    "title": "needs_fix: Bellhaven Meadows of Findlay"
+   },
+   "proposal_id": "81a176ee3b36",
+   "result": "[{\"path\": \"/accounts/001UKEFGADQ8YCZ4YM\", \"field\": \"parent_id\", \"want\": \"0015QAPLGS3FVYEEEM\", \"got\": \"0015QAPLGS3FVYEEEM\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "parent_id": ""
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001UKEFGADQ8YCZ4YM",
+     "record_id": "001UKEFGADQ8YCZ4YM"
+    }
+   ],
+   "seq": 18,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:53-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": null,
+    "api_calls": [
+     {
+      "body": {
+       "billing_city": "New Albany",
+       "billing_state": "OH",
+       "billing_street": "118 Union Square Dr",
+       "billing_zip": "43054",
+       "care_type": "Assisted Living",
+       "name": "Bellhaven at Union Square",
+       "note": "Created from Bellhaven website; no CRM account at this address.",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "method": "POST",
+      "path": "/accounts"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven at Union Square",
+      "before": null,
+      "field": "name"
+     },
+     {
+      "after": "0015QAPLGS3FVYEEEM",
+      "before": null,
+      "field": "parent_id"
+     },
+     {
+      "after": "118 Union Square Dr",
+      "before": null,
+      "field": "billing_street"
+     },
+     {
+      "after": "New Albany",
+      "before": null,
+      "field": "billing_city"
+     },
+     {
+      "after": "OH",
+      "before": null,
+      "field": "billing_state"
+     },
+     {
+      "after": "43054",
+      "before": null,
+      "field": "billing_zip"
+     },
+     {
+      "after": "Active",
+      "before": null,
+      "field": "status"
+     },
+     {
+      "after": "Created from Bellhaven website; no CRM account at this address.",
+      "before": null,
+      "field": "note"
+     },
+     {
+      "after": "Assisted Living",
+      "before": null,
+      "field": "care_type"
+     }
+    ],
+    "class": "create",
+    "evidence": {
+     "website": {
+      "administrator": "Phil Holloway",
+      "care_offerings": [
+       "Assisted Living"
+      ],
+      "city": "New Albany",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven at Union Square",
+      "phone": "(330) 519-9639",
+      "state": "OH",
+      "street": "118 Union Square Dr",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-at-union-square",
+      "zip": "43054"
+     }
+    },
+    "flags": [
+     "Other accounts in the same city but a different street: ['Union Square Senior Living @ 240 Market St']"
+    ],
+    "preconditions": [],
+    "proposal_id": "81a77a6bb088",
+    "risk": 4,
+    "rule": "No CRM account at this street/city/state; create under Bellhaven parent",
+    "title": "create: Bellhaven at Union Square"
+   },
+   "proposal_id": "81a77a6bb088",
+   "result": "[{\"path\": \"/accounts/001FA9B8A47E9BDB23\", \"field\": \"name\", \"want\": \"Bellhaven at Union Square\", \"got\": \"Bellhaven at Union Square\", \"ok\": true}, {\"path\": \"/accounts/001FA9B8A47E9BDB23\", \"field\": \"parent_id\", \"want\": \"0015QAPLGS3FVYEEEM\", \"got\": \"0015QAPLGS3FVYEEEM\", \"ok\": true}, {\"path\": \"/accounts/001FA9B8A47E9BDB23\", \"field\": \"billing_street\", \"want\": \"118 Union Square Dr\", \"got\": \"118 Union Square Dr\", \"ok\": true}, {\"path\": \"/accounts/001FA9B8A47E9BDB23\", \"field\": \"billing_city\", \"want\": \"New Albany\", \"got\": \"New Albany\", \"ok\": true}, {\"path\": \"/accounts/001FA9B8A47E9BDB23\", \"field\": \"billing_state\", \"want\": \"OH\", \"got\": \"OH\", \"ok\": true}, {\"path\": \"/accounts/001FA9B8A47E9BDB23\", \"field\": \"billing_zip\", \"want\": \"43054\", \"got\": \"43054\", \"ok\": true}, {\"path\": \"/accounts/001FA9B8A47E9BDB23\", \"field\": \"status\", \"want\": \"Active\", \"got\": \"Active\", \"ok\": true}, {\"path\": \"/accounts/001FA9B8A47E9BDB23\", \"field\": \"note\", \"want\": \"Created from Bellhaven website; no CRM account at this address.\", \"got\": \"Created from Bellhaven website; no CRM account at this address.\", \"ok\": true}, {\"path\": \"/accounts/001FA9B8A47E9BDB23\", \"field\": \"care_type\", \"want\": \"Assisted Living\", \"got\": \"Assisted Living\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": null,
+     "call": 0,
+     "existed_before": false,
+     "method": "POST",
+     "path": "/accounts",
+     "record_id": "001FA9B8A47E9BDB23",
+     "undo": {
+      "body": {
+       "status": "Inactive"
+      },
+      "method": "PATCH",
+      "note": "Undo of a create: mark Inactive (no delete in the API). Run by hand only.",
+      "path": "/accounts/001FA9B8A47E9BDB23",
+      "record_id": "001FA9B8A47E9BDB23"
+     }
+    }
+   ],
+   "seq": 20,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:55-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "0016KTS1UAWBRXS09J",
+    "api_calls": [
+     {
+      "body": {
+       "name": "Bellhaven of Kettering",
+       "parent_id": "0015QAPLGS3FVYEEEM"
+      },
+      "method": "PATCH",
+      "path": "/accounts/0016KTS1UAWBRXS09J"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven of Kettering",
+      "before": "Kettering Nursing & Rehabilitation",
+      "field": "name"
+     },
+     {
+      "after": "0015QAPLGS3FVYEEEM",
+      "before": "",
+      "field": "parent_id"
+     }
+    ],
+    "class": "needs_review",
+    "evidence": {
+     "crm": {
+      "account_id": "0016KTS1UAWBRXS09J",
+      "billing_city": "Kettering",
+      "billing_state": "OH",
+      "billing_street": "3313 Wilmington Pike",
+      "billing_zip": "45429",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Kettering Nursing & Rehabilitation",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "",
+      "phone": "(216) 345-3441",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Priya Ashby",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Kettering",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven of Kettering",
+      "phone": "(231) 269-5449",
+      "state": "OH",
+      "street": "3313 Wilmington Pike",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-kettering",
+      "zip": "45429"
+     }
+    },
+    "flags": [
+     "Duplicate survivor was a tie on every priority rule (lowest account_id kept); pick checked by a human",
+     "Large rename (name similarity 0.31); address match is the proof"
+    ],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "name": "Kettering Nursing & Rehabilitation",
+       "parent_id": "",
+       "status": "Active"
+      },
+      "path": "/accounts/0016KTS1UAWBRXS09J"
+     }
+    ],
+    "proposal_id": "85cdbf8e5043",
+    "risk": 5,
+    "rule": "Wrong parent (none); revenue 0 / AR 0 not both > 0 -> re-parent directly; Website is source of truth for name",
+    "title": "needs_review: Kettering Nursing & Rehabilitation"
+   },
+   "proposal_id": "85cdbf8e5043",
+   "result": "[{\"path\": \"/accounts/0016KTS1UAWBRXS09J\", \"field\": \"name\", \"want\": \"Bellhaven of Kettering\", \"got\": \"Bellhaven of Kettering\", \"ok\": true}, {\"path\": \"/accounts/0016KTS1UAWBRXS09J\", \"field\": \"parent_id\", \"want\": \"0015QAPLGS3FVYEEEM\", \"got\": \"0015QAPLGS3FVYEEEM\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "name": "Kettering Nursing & Rehabilitation",
+      "parent_id": ""
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/0016KTS1UAWBRXS09J",
+     "record_id": "0016KTS1UAWBRXS09J"
+    }
+   ],
+   "seq": 23,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:38-05:00",
+   "decided_at_ms": null,
+   "decision": "escalate",
+   "proposal": {
+    "account_id": "001A34WFSUYHCRBLFT",
+    "api_calls": [
+     {
+      "body": {
+       "billing_city": "Marietta",
+       "billing_state": "OH",
+       "billing_street": "805 Colegate Dr",
+       "billing_zip": "45750",
+       "care_type": "Skilled Nursing",
+       "name": "Bellhaven of Marietta",
+       "note": "CHOW: replaces 001A34WFSUYHCRBLFT (old owner Cedar Trail Communities (Parent Account)).",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "method": "POST",
+      "path": "/accounts"
+     },
+     {
+      "body": {
+       "chow_current_account": "<new_account_id from call 1>"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001A34WFSUYHCRBLFT"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven of Marietta",
+      "before": null,
+      "field": "NEW.name"
+     },
+     {
+      "after": "0015QAPLGS3FVYEEEM",
+      "before": null,
+      "field": "NEW.parent_id"
+     },
+     {
+      "after": "805 Colegate Dr",
+      "before": null,
+      "field": "NEW.billing_street"
+     },
+     {
+      "after": "Marietta",
+      "before": null,
+      "field": "NEW.billing_city"
+     },
+     {
+      "after": "OH",
+      "before": null,
+      "field": "NEW.billing_state"
+     },
+     {
+      "after": "45750",
+      "before": null,
+      "field": "NEW.billing_zip"
+     },
+     {
+      "after": "Active",
+      "before": null,
+      "field": "NEW.status"
+     },
+     {
+      "after": "CHOW: replaces 001A34WFSUYHCRBLFT (old owner Cedar Trail Communities (Parent Account)).",
+      "before": null,
+      "field": "NEW.note"
+     },
+     {
+      "after": "Skilled Nursing",
+      "before": null,
+      "field": "NEW.care_type"
+     },
+     {
+      "after": "<new_account_id from call 1>",
+      "before": "",
+      "field": "OLD.chow_current_account"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "001A34WFSUYHCRBLFT",
+      "billing_city": "Marietta",
+      "billing_state": "OH",
+      "billing_street": "805 Colegate Drive",
+      "billing_zip": "45750",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 51250,
+      "name": "Bellhaven of Marietta",
+      "note": "",
+      "outstanding_ar": 3800,
+      "parent_name": "Cedar Trail Communities (Parent Account)",
+      "phone": "(419) 353-5019",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Rosa Dietz",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Marietta",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven of Marietta",
+      "phone": "(614) 337-1967",
+      "state": "OH",
+      "street": "805 Colegate Dr",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-marietta",
+      "zip": "45750"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "parent_id": "001FWSQ30SFW6S7604",
+       "status": "Active"
+      },
+      "path": "/accounts/001A34WFSUYHCRBLFT"
+     }
+    ],
+    "proposal_id": "89a57054c3fb",
+    "risk": 4,
+    "rule": "CHOW SOP: wrong parent (Cedar Trail Communities (Parent Account)) AND revenue 51250 > 0 AND AR 3800 > 0 -> keep old, create new, link",
+    "title": "needs_fix: Bellhaven of Marietta"
+   },
+   "proposal_id": "89a57054c3fb",
+   "result": "",
+   "reviewer": "Chad Simpson",
+   "seq": 2,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:52-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "00159PL81N38KM4FHM",
+    "api_calls": [
+     {
+      "body": {
+       "duplicate_of_account": "001U1750VLVJAGG1S5",
+       "note": "Duplicate of 001U1750VLVJAGG1S5 (Bellhaven Gardens of Monroe), same address.",
+       "status": "Inactive"
+      },
+      "method": "PATCH",
+      "path": "/accounts/00159PL81N38KM4FHM"
+     }
+    ],
+    "changes": [
+     {
+      "after": "001U1750VLVJAGG1S5",
+      "before": "",
+      "field": "duplicate_of_account"
+     },
+     {
+      "after": "Inactive",
+      "before": "Active",
+      "field": "status"
+     },
+     {
+      "after": "Duplicate of 001U1750VLVJAGG1S5 (Bellhaven Gardens of Monroe), same address.",
+      "before": "",
+      "field": "note"
+     }
+    ],
+    "class": "duplicate",
+    "evidence": {
+     "crm": {
+      "account_id": "00159PL81N38KM4FHM",
+      "billing_city": "Monroe",
+      "billing_state": "MI",
+      "billing_street": "750 Stewart Rd",
+      "billing_zip": "48162",
+      "care_type": "Assisted Living",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Monroe Gardens Care Center",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Harborview Care Group (Parent Account)",
+      "phone": "(330) 501-4496",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Phil Mabry",
+      "care_offerings": [
+       "Assisted Living"
+      ],
+      "city": "Monroe",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven Gardens of Monroe",
+      "phone": "(814) 412-2218",
+      "state": "MI",
+      "street": "750 Stewart Rd",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-gardens-of-monroe",
+      "zip": "48162"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "note": "",
+       "parent_id": "001FJZYHR7MLFMNPLL",
+       "status": "Active"
+      },
+      "path": "/accounts/00159PL81N38KM4FHM"
+     }
+    ],
+    "proposal_id": "97a75cdef1ea",
+    "risk": 3,
+    "rule": "Same street/city/state as surviving account; set duplicate_of_account + Inactive",
+    "title": "duplicate: Monroe Gardens Care Center"
+   },
+   "proposal_id": "97a75cdef1ea",
+   "result": "[{\"path\": \"/accounts/00159PL81N38KM4FHM\", \"field\": \"duplicate_of_account\", \"want\": \"001U1750VLVJAGG1S5\", \"got\": \"001U1750VLVJAGG1S5\", \"ok\": true}, {\"path\": \"/accounts/00159PL81N38KM4FHM\", \"field\": \"status\", \"want\": \"Inactive\", \"got\": \"Inactive\", \"ok\": true}, {\"path\": \"/accounts/00159PL81N38KM4FHM\", \"field\": \"note\", \"want\": \"Duplicate of 001U1750VLVJAGG1S5 (Bellhaven Gardens of Monroe), same address.\", \"got\": \"Duplicate of 001U1750VLVJAGG1S5 (Bellhaven Gardens of Monroe), same address.\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "duplicate_of_account": "",
+      "note": "",
+      "status": "Active"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/00159PL81N38KM4FHM",
+     "record_id": "00159PL81N38KM4FHM"
+    }
+   ],
+   "seq": 16,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:47-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "00191H7JR16471SZ34",
+    "api_calls": [
+     {
+      "body": {
+       "name": "Bellhaven at Sycamore Ridge"
+      },
+      "method": "PATCH",
+      "path": "/accounts/00191H7JR16471SZ34"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven at Sycamore Ridge",
+      "before": "Bellhaven of Sycamore Ridge",
+      "field": "name"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "00191H7JR16471SZ34",
+      "billing_city": "Miamisburg",
+      "billing_state": "OH",
+      "billing_street": "7420 Sycamore Ridge Dr",
+      "billing_zip": "45342",
+      "care_type": "Assisted Living",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Bellhaven of Sycamore Ridge",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Bellhaven Senior Living (Parent Account)",
+      "phone": "(419) 982-7764",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Tom Bloom",
+      "care_offerings": [
+       "Assisted Living"
+      ],
+      "city": "Miamisburg",
+      "found_on": [
+       "/communities",
+       "/communities?page=1"
+      ],
+      "name": "Bellhaven at Sycamore Ridge",
+      "phone": "(260) 365-6510",
+      "state": "OH",
+      "street": "7420 Sycamore Ridge Dr",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-at-sycamore-ridge",
+      "zip": "45342"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "name": "Bellhaven of Sycamore Ridge",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "path": "/accounts/00191H7JR16471SZ34"
+     }
+    ],
+    "proposal_id": "a2f897314799",
+    "risk": 1,
+    "rule": "Website is source of truth for name",
+    "title": "needs_fix: Bellhaven of Sycamore Ridge"
+   },
+   "proposal_id": "a2f897314799",
+   "result": "[{\"path\": \"/accounts/00191H7JR16471SZ34\", \"field\": \"name\", \"want\": \"Bellhaven at Sycamore Ridge\", \"got\": \"Bellhaven at Sycamore Ridge\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "name": "Bellhaven of Sycamore Ridge"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/00191H7JR16471SZ34",
+     "record_id": "00191H7JR16471SZ34"
+    }
+   ],
+   "seq": 8,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:39-05:00",
+   "decided_at_ms": null,
+   "decision": "escalate",
+   "proposal": {
+    "account_id": null,
+    "api_calls": [
+     {
+      "body": {
+       "billing_city": "Hudson",
+       "billing_state": "OH",
+       "billing_street": "4390 Darrow Rd",
+       "billing_zip": "44236",
+       "care_type": "Assisted Living",
+       "name": "Amberly Manor",
+       "note": "Created from Bellhaven website; no CRM account at this address.",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "method": "POST",
+      "path": "/accounts"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Amberly Manor",
+      "before": null,
+      "field": "name"
+     },
+     {
+      "after": "0015QAPLGS3FVYEEEM",
+      "before": null,
+      "field": "parent_id"
+     },
+     {
+      "after": "4390 Darrow Rd",
+      "before": null,
+      "field": "billing_street"
+     },
+     {
+      "after": "Hudson",
+      "before": null,
+      "field": "billing_city"
+     },
+     {
+      "after": "OH",
+      "before": null,
+      "field": "billing_state"
+     },
+     {
+      "after": "44236",
+      "before": null,
+      "field": "billing_zip"
+     },
+     {
+      "after": "Active",
+      "before": null,
+      "field": "status"
+     },
+     {
+      "after": "Created from Bellhaven website; no CRM account at this address.",
+      "before": null,
+      "field": "note"
+     },
+     {
+      "after": "Assisted Living",
+      "before": null,
+      "field": "care_type"
+     }
+    ],
+    "class": "create",
+    "evidence": {
+     "website": {
+      "administrator": "Tom Trent",
+      "care_offerings": [
+       "Assisted Living"
+      ],
+      "city": "Hudson",
+      "found_on": [
+       "/communities?page=3"
+      ],
+      "name": "Amberly Manor",
+      "phone": "(330) 228-4392",
+      "state": "OH",
+      "street": "4390 Darrow Rd",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/amberly-manor",
+      "zip": "44236"
+     }
+    },
+    "flags": [
+     "Same-name account in another city left alone: ['Amberly Manor (Colorado Springs, CO)']"
+    ],
+    "preconditions": [],
+    "proposal_id": "ada111008039",
+    "risk": 4,
+    "rule": "No CRM account at this street/city/state; create under Bellhaven parent",
+    "title": "create: Amberly Manor"
+   },
+   "proposal_id": "ada111008039",
+   "result": "",
+   "reviewer": "Chad Simpson",
+   "seq": 4,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:48-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001RJU1X4NBWC1Q0G7",
+    "api_calls": [
+     {
+      "body": {
+       "name": "Bellhaven of Chagrin Falls"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001RJU1X4NBWC1Q0G7"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven of Chagrin Falls",
+      "before": "Riverbend Manor Care Center",
+      "field": "name"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "001RJU1X4NBWC1Q0G7",
+      "billing_city": "Chagrin Falls",
+      "billing_state": "OH",
+      "billing_street": "150 River St",
+      "billing_zip": "44022",
+      "care_type": "Assisted Living",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Riverbend Manor Care Center",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Bellhaven Senior Living (Parent Account)",
+      "phone": "(517) 457-9548",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Dale Mabry",
+      "care_offerings": [
+       "Assisted Living"
+      ],
+      "city": "Chagrin Falls",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven of Chagrin Falls",
+      "phone": "(231) 283-7448",
+      "state": "OH",
+      "street": "150 River St",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-chagrin-falls",
+      "zip": "44022"
+     }
+    },
+    "flags": [
+     "Large rename (name similarity 0.19); address match is the proof"
+    ],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "name": "Riverbend Manor Care Center",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "path": "/accounts/001RJU1X4NBWC1Q0G7"
+     }
+    ],
+    "proposal_id": "caf09f596707",
+    "risk": 2,
+    "rule": "Website is source of truth for name",
+    "title": "needs_fix: Riverbend Manor Care Center"
+   },
+   "proposal_id": "caf09f596707",
+   "result": "[{\"path\": \"/accounts/001RJU1X4NBWC1Q0G7\", \"field\": \"name\", \"want\": \"Bellhaven of Chagrin Falls\", \"got\": \"Bellhaven of Chagrin Falls\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "name": "Riverbend Manor Care Center"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001RJU1X4NBWC1Q0G7",
+     "record_id": "001RJU1X4NBWC1Q0G7"
+    }
+   ],
+   "seq": 11,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:47-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "0013NUZQHQUEZ8DXEG",
+    "api_calls": [
+     {
+      "body": {
+       "name": "Bellhaven of Chesterton"
+      },
+      "method": "PATCH",
+      "path": "/accounts/0013NUZQHQUEZ8DXEG"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven of Chesterton",
+      "before": "Chesterton Senior Commons",
+      "field": "name"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "0013NUZQHQUEZ8DXEG",
+      "billing_city": "Chesterton",
+      "billing_state": "IN",
+      "billing_street": "1250 Northwest Franklin St",
+      "billing_zip": "46304",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Chesterton Senior Commons",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Bellhaven Senior Living (Parent Account)",
+      "phone": "(216) 551-3978",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Karen Reyes",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Chesterton",
+      "found_on": [
+       "/communities?page=3"
+      ],
+      "name": "Bellhaven of Chesterton",
+      "phone": "(216) 551-3978",
+      "state": "IN",
+      "street": "1250 NW Franklin Street",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-chesterton",
+      "zip": "46304"
+     }
+    },
+    "flags": [
+     "Large rename (name similarity 0.42); address match is the proof"
+    ],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "name": "Chesterton Senior Commons",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "path": "/accounts/0013NUZQHQUEZ8DXEG"
+     }
+    ],
+    "proposal_id": "d6c23e89cf63",
+    "risk": 2,
+    "rule": "Website is source of truth for name",
+    "title": "needs_fix: Chesterton Senior Commons"
+   },
+   "proposal_id": "d6c23e89cf63",
+   "result": "[{\"path\": \"/accounts/0013NUZQHQUEZ8DXEG\", \"field\": \"name\", \"want\": \"Bellhaven of Chesterton\", \"got\": \"Bellhaven of Chesterton\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "name": "Chesterton Senior Commons"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/0013NUZQHQUEZ8DXEG",
+     "record_id": "0013NUZQHQUEZ8DXEG"
+    }
+   ],
+   "seq": 10,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:47-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001QU150PM4Z15UA71",
+    "api_calls": [
+     {
+      "body": {
+       "duplicate_of_account": "001EGU7BMJ942ZTRE6",
+       "note": "Duplicate of 001EGU7BMJ942ZTRE6 (Bellhaven of Owosso), same address.",
+       "status": "Inactive"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001QU150PM4Z15UA71"
+     }
+    ],
+    "changes": [
+     {
+      "after": "001EGU7BMJ942ZTRE6",
+      "before": "",
+      "field": "duplicate_of_account"
+     },
+     {
+      "after": "Inactive",
+      "before": "Active",
+      "field": "status"
+     },
+     {
+      "after": "Duplicate of 001EGU7BMJ942ZTRE6 (Bellhaven of Owosso), same address.",
+      "before": "",
+      "field": "note"
+     }
+    ],
+    "class": "duplicate",
+    "evidence": {
+     "crm": {
+      "account_id": "001QU150PM4Z15UA71",
+      "billing_city": "Owosso",
+      "billing_state": "MI",
+      "billing_street": "1120 West Main Street",
+      "billing_zip": "48867",
+      "care_type": "Assisted Living",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Bellhaven of Owosso",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Bellhaven Senior Living (Parent Account)",
+      "phone": "(330) 383-5991",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Gloria Lambert",
+      "care_offerings": [
+       "Assisted Living"
+      ],
+      "city": "Owosso",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven of Owosso",
+      "phone": "(734) 503-1363",
+      "state": "MI",
+      "street": "1120 W Main St",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-owosso",
+      "zip": "48867"
+     }
+    },
+    "flags": [
+     "Losing copy has 1 active contact(s); consider re-linking them to the survivor"
+    ],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "note": "",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "path": "/accounts/001QU150PM4Z15UA71"
+     }
+    ],
+    "proposal_id": "dafe8a50b8bc",
+    "risk": 2,
+    "rule": "Same street/city/state as surviving account; set duplicate_of_account + Inactive",
+    "title": "duplicate: Bellhaven of Owosso"
+   },
+   "proposal_id": "dafe8a50b8bc",
+   "result": "[{\"path\": \"/accounts/001QU150PM4Z15UA71\", \"field\": \"duplicate_of_account\", \"want\": \"001EGU7BMJ942ZTRE6\", \"got\": \"001EGU7BMJ942ZTRE6\", \"ok\": true}, {\"path\": \"/accounts/001QU150PM4Z15UA71\", \"field\": \"status\", \"want\": \"Inactive\", \"got\": \"Inactive\", \"ok\": true}, {\"path\": \"/accounts/001QU150PM4Z15UA71\", \"field\": \"note\", \"want\": \"Duplicate of 001EGU7BMJ942ZTRE6 (Bellhaven of Owosso), same address.\", \"got\": \"Duplicate of 001EGU7BMJ942ZTRE6 (Bellhaven of Owosso), same address.\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "duplicate_of_account": "",
+      "note": "",
+      "status": "Active"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001QU150PM4Z15UA71",
+     "record_id": "001QU150PM4Z15UA71"
+    }
+   ],
+   "seq": 9,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:57-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "0016PVXH4B25HWR7QE",
+    "api_calls": [
+     {
+      "body": {
+       "note": "No longer listed on the Bellhaven website (homepage + directory checked). Closed or sold? Verify owner.",
+       "status": "Needs Review"
+      },
+      "method": "PATCH",
+      "path": "/accounts/0016PVXH4B25HWR7QE"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Needs Review",
+      "before": "Active",
+      "field": "status"
+     },
+     {
+      "after": "No longer listed on the Bellhaven website (homepage + directory checked). Closed or sold? Verify owner.",
+      "before": "",
+      "field": "note"
+     }
+    ],
+    "class": "not_on_site",
+    "evidence": {
+     "crm": {
+      "account_id": "0016PVXH4B25HWR7QE",
+      "billing_city": "Coldwater",
+      "billing_state": "MI",
+      "billing_street": "90 N Michigan Ave",
+      "billing_zip": "49036",
+      "care_type": "Assisted Living",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Bellhaven of Coldwater",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Bellhaven Senior Living (Parent Account)",
+      "phone": "(814) 581-1138",
+      "status": "Active"
+     }
+    },
+    "flags": [
+     "Not on homepage or any directory page"
+    ],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "note": "",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "path": "/accounts/0016PVXH4B25HWR7QE"
+     }
+    ],
+    "proposal_id": "e2833cfd4e2e",
+    "risk": 5,
+    "rule": "Bellhaven child not on website -> status Needs Review + note (parent left unchanged; new owner unknown)",
+    "title": "not_on_site: Bellhaven of Coldwater"
+   },
+   "proposal_id": "e2833cfd4e2e",
+   "result": "[{\"path\": \"/accounts/0016PVXH4B25HWR7QE\", \"field\": \"status\", \"want\": \"Needs Review\", \"got\": \"Needs Review\", \"ok\": true}, {\"path\": \"/accounts/0016PVXH4B25HWR7QE\", \"field\": \"note\", \"want\": \"No longer listed on the Bellhaven website (homepage + directory checked). Closed or sold? Verify owner.\", \"got\": \"No longer listed on the Bellhaven website (homepage + directory checked). Closed or sold? Verify owner.\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "note": "",
+      "status": "Active"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/0016PVXH4B25HWR7QE",
+     "record_id": "0016PVXH4B25HWR7QE"
+    }
+   ],
+   "seq": 27,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:53-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001H1JMVZWP46D5VUF",
+    "api_calls": [
+     {
+      "body": {
+       "name": "Bellhaven of Zanesville",
+       "parent_id": "0015QAPLGS3FVYEEEM"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001H1JMVZWP46D5VUF"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Bellhaven of Zanesville",
+      "before": "Cedar Trail of Zanesville",
+      "field": "name"
+     },
+     {
+      "after": "0015QAPLGS3FVYEEEM",
+      "before": "001FWSQ30SFW6S7604",
+      "field": "parent_id"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "001H1JMVZWP46D5VUF",
+      "billing_city": "Zanesville",
+      "billing_state": "OH",
+      "billing_street": "2680 Maple Avenue",
+      "billing_zip": "43701",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Cedar Trail of Zanesville",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Cedar Trail Communities (Parent Account)",
+      "phone": "(517) 817-8191",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Dale Amato",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Zanesville",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven of Zanesville",
+      "phone": "(814) 599-2533",
+      "state": "OH",
+      "street": "2680 Maple Ave",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-zanesville",
+      "zip": "43701"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "name": "Cedar Trail of Zanesville",
+       "parent_id": "001FWSQ30SFW6S7604",
+       "status": "Active"
+      },
+      "path": "/accounts/001H1JMVZWP46D5VUF"
+     }
+    ],
+    "proposal_id": "e39bb56367b5",
+    "risk": 3,
+    "rule": "Wrong parent (Cedar Trail Communities (Parent Account)); revenue 0 / AR 0 not both > 0 -> re-parent directly; Website is source of truth for name",
+    "title": "needs_fix: Cedar Trail of Zanesville"
+   },
+   "proposal_id": "e39bb56367b5",
+   "result": "[{\"path\": \"/accounts/001H1JMVZWP46D5VUF\", \"field\": \"name\", \"want\": \"Bellhaven of Zanesville\", \"got\": \"Bellhaven of Zanesville\", \"ok\": true}, {\"path\": \"/accounts/001H1JMVZWP46D5VUF\", \"field\": \"parent_id\", \"want\": \"0015QAPLGS3FVYEEEM\", \"got\": \"0015QAPLGS3FVYEEEM\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "name": "Cedar Trail of Zanesville",
+      "parent_id": "001FWSQ30SFW6S7604"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001H1JMVZWP46D5VUF",
+     "record_id": "001H1JMVZWP46D5VUF"
+    }
+   ],
+   "seq": 19,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:49-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "001JD2MWRA74LTSN24",
+    "api_calls": [
+     {
+      "body": {
+       "duplicate_of_account": "001UELXDAKFRKB8932",
+       "note": "Duplicate of 001UELXDAKFRKB8932 (Bellhaven of Port Clinton), same address.",
+       "status": "Inactive"
+      },
+      "method": "PATCH",
+      "path": "/accounts/001JD2MWRA74LTSN24"
+     }
+    ],
+    "changes": [
+     {
+      "after": "001UELXDAKFRKB8932",
+      "before": "",
+      "field": "duplicate_of_account"
+     },
+     {
+      "after": "Inactive",
+      "before": "Active",
+      "field": "status"
+     },
+     {
+      "after": "Duplicate of 001UELXDAKFRKB8932 (Bellhaven of Port Clinton), same address.",
+      "before": "",
+      "field": "note"
+     }
+    ],
+    "class": "duplicate",
+    "evidence": {
+     "crm": {
+      "account_id": "001JD2MWRA74LTSN24",
+      "billing_city": "Port Clinton",
+      "billing_state": "OH",
+      "billing_street": "1420 Harbor Point Drive",
+      "billing_zip": "43452",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Harborview Nursing & Rehab of Port Clinton",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Harborview Care Group (Parent Account)",
+      "phone": "(216) 314-1338",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Brenda Whitfield",
+      "care_offerings": [
+       "Short-Term Rehabilitation & Nursing"
+      ],
+      "city": "Port Clinton",
+      "found_on": [
+       "/communities?page=2"
+      ],
+      "name": "Bellhaven of Port Clinton",
+      "phone": "(330) 733-6423",
+      "state": "OH",
+      "street": "1420 Harbor Point Dr",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/bellhaven-of-port-clinton",
+      "zip": "43452"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "note": "",
+       "parent_id": "001FJZYHR7MLFMNPLL",
+       "status": "Active"
+      },
+      "path": "/accounts/001JD2MWRA74LTSN24"
+     }
+    ],
+    "proposal_id": "e6b6b6c325ee",
+    "risk": 3,
+    "rule": "Same street/city/state as surviving account; set duplicate_of_account + Inactive",
+    "title": "duplicate: Harborview Nursing & Rehab of Port Clinton"
+   },
+   "proposal_id": "e6b6b6c325ee",
+   "result": "[{\"path\": \"/accounts/001JD2MWRA74LTSN24\", \"field\": \"duplicate_of_account\", \"want\": \"001UELXDAKFRKB8932\", \"got\": \"001UELXDAKFRKB8932\", \"ok\": true}, {\"path\": \"/accounts/001JD2MWRA74LTSN24\", \"field\": \"status\", \"want\": \"Inactive\", \"got\": \"Inactive\", \"ok\": true}, {\"path\": \"/accounts/001JD2MWRA74LTSN24\", \"field\": \"note\", \"want\": \"Duplicate of 001UELXDAKFRKB8932 (Bellhaven of Port Clinton), same address.\", \"got\": \"Duplicate of 001UELXDAKFRKB8932 (Bellhaven of Port Clinton), same address.\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "duplicate_of_account": "",
+      "note": "",
+      "status": "Active"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/001JD2MWRA74LTSN24",
+     "record_id": "001JD2MWRA74LTSN24"
+    }
+   ],
+   "seq": 14,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:45-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "0010KJFP601YNTZVDA",
+    "api_calls": [
+     {
+      "body": {
+       "name": "The Arbors at Bellhaven - Dayton"
+      },
+      "method": "PATCH",
+      "path": "/accounts/0010KJFP601YNTZVDA"
+     }
+    ],
+    "changes": [
+     {
+      "after": "The Arbors at Bellhaven - Dayton",
+      "before": "Arbors at Bellhaven Dayton",
+      "field": "name"
+     }
+    ],
+    "class": "needs_fix",
+    "evidence": {
+     "crm": {
+      "account_id": "0010KJFP601YNTZVDA",
+      "billing_city": "Dayton",
+      "billing_state": "OH",
+      "billing_street": "2210 Salem Ave",
+      "billing_zip": "45406",
+      "care_type": "Memory Care",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Arbors at Bellhaven Dayton",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Bellhaven Senior Living (Parent Account)",
+      "phone": "(216) 659-9837",
+      "status": "Active"
+     },
+     "website": {
+      "administrator": "Ray Novak",
+      "care_offerings": [
+       "Memory Support"
+      ],
+      "city": "Dayton",
+      "found_on": [
+       "/communities",
+       "/communities?page=1"
+      ],
+      "name": "The Arbors at Bellhaven - Dayton",
+      "phone": "(260) 254-7592",
+      "state": "OH",
+      "street": "2210 Salem Ave",
+      "url": "https://analyst-assessment-production.up.railway.app/communities/the-arbors-at-bellhaven-dayton",
+      "zip": "45406"
+     }
+    },
+    "flags": [],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "name": "Arbors at Bellhaven Dayton",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "path": "/accounts/0010KJFP601YNTZVDA"
+     }
+    ],
+    "proposal_id": "f93e85142c10",
+    "risk": 1,
+    "rule": "Website is source of truth for name",
+    "title": "needs_fix: Arbors at Bellhaven Dayton"
+   },
+   "proposal_id": "f93e85142c10",
+   "result": "[{\"path\": \"/accounts/0010KJFP601YNTZVDA\", \"field\": \"name\", \"want\": \"The Arbors at Bellhaven - Dayton\", \"got\": \"The Arbors at Bellhaven - Dayton\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "name": "Arbors at Bellhaven Dayton"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/0010KJFP601YNTZVDA",
+     "record_id": "0010KJFP601YNTZVDA"
+    }
+   ],
+   "seq": 5,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  },
+  {
+   "decided_at": "2026-12-09T19:06:56-05:00",
+   "decided_at_ms": null,
+   "decision": "approve",
+   "proposal": {
+    "account_id": "00116ETS45BL7DTQP7",
+    "api_calls": [
+     {
+      "body": {
+       "note": "No longer listed on the Bellhaven website (homepage + directory checked). Closed or sold? Verify owner.",
+       "status": "Needs Review"
+      },
+      "method": "PATCH",
+      "path": "/accounts/00116ETS45BL7DTQP7"
+     }
+    ],
+    "changes": [
+     {
+      "after": "Needs Review",
+      "before": "Active",
+      "field": "status"
+     },
+     {
+      "after": "No longer listed on the Bellhaven website (homepage + directory checked). Closed or sold? Verify owner.",
+      "before": "",
+      "field": "note"
+     }
+    ],
+    "class": "not_on_site",
+    "evidence": {
+     "crm": {
+      "account_id": "00116ETS45BL7DTQP7",
+      "billing_city": "Alliance",
+      "billing_state": "OH",
+      "billing_street": "1785 Freshley Ave",
+      "billing_zip": "44601",
+      "care_type": "Skilled Nursing",
+      "chow_current_account": "",
+      "duplicate_of_account": "",
+      "lifetime_revenue": 0,
+      "name": "Bellhaven Care Center of Alliance",
+      "note": "",
+      "outstanding_ar": 0,
+      "parent_name": "Bellhaven Senior Living (Parent Account)",
+      "phone": "(734) 358-4538",
+      "status": "Active"
+     }
+    },
+    "flags": [
+     "Not on homepage or any directory page"
+    ],
+    "preconditions": [
+     {
+      "fields": {
+       "chow_current_account": "",
+       "duplicate_of_account": "",
+       "note": "",
+       "parent_id": "0015QAPLGS3FVYEEEM",
+       "status": "Active"
+      },
+      "path": "/accounts/00116ETS45BL7DTQP7"
+     }
+    ],
+    "proposal_id": "ff764fcab9c6",
+    "risk": 5,
+    "rule": "Bellhaven child not on website -> status Needs Review + note (parent left unchanged; new owner unknown)",
+    "title": "not_on_site: Bellhaven Care Center of Alliance"
+   },
+   "proposal_id": "ff764fcab9c6",
+   "result": "[{\"path\": \"/accounts/00116ETS45BL7DTQP7\", \"field\": \"status\", \"want\": \"Needs Review\", \"got\": \"Needs Review\", \"ok\": true}, {\"path\": \"/accounts/00116ETS45BL7DTQP7\", \"field\": \"note\", \"want\": \"No longer listed on the Bellhaven website (homepage + directory checked). Closed or sold? Verify owner.\", \"got\": \"No longer listed on the Bellhaven website (homepage + directory checked). Closed or sold? Verify owner.\", \"ok\": true}]",
+   "reviewer": "Chad Simpson",
+   "rollback": [
+    {
+     "before": {
+      "note": "",
+      "status": "Active"
+     },
+     "call": 0,
+     "existed_before": true,
+     "method": "PATCH",
+     "path": "/accounts/00116ETS45BL7DTQP7",
+     "record_id": "00116ETS45BL7DTQP7"
+    }
+   ],
+   "seq": 26,
+   "seq_source": "backfilled from run_decisions.py order (Portsmouth first; reconstructed, NOT captured at the time)"
+  }
+ ]
 }
