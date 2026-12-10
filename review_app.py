@@ -11,13 +11,17 @@ Safety on Approve:
 - After that check and before the first write, the pre-write values of exactly the fields being
   written (plus the record id) are stored in the decision row's 'rollback' column.
 - A decided id gets 409, an unknown id 404. Never a 500.
-- Escalate keeps the item visible (own section) and it can still be approved or rejected.
+- Escalate keeps the item visible (own section), takes an optional reason (kept in the decision row
+  and in state/holds.json) and puts a hold on the item. A held or escalated item, one that touches a
+  held account, or one that breaks an order rule cannot be approved (409 "Refused") until the hold
+  is cleared by hand (python rules.py clear <id> --by NAME). Reject is never blocked.
 """
 import json
 
 from flask import Flask, redirect, render_template_string, request
 
 import decisions
+import rules
 from apply import apply_proposal
 from common import CRM, ROOT, load_config, writes_enabled
 
@@ -58,6 +62,7 @@ table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:3px 6px;font-
 {% macro buttons(p, allow_escalate=True) %}
  <form method="post" action="/decide">
   <input type="hidden" name="pid" value="{{ p.proposal_id }}">
+  {% if allow_escalate %}<input name="reason" placeholder="escalate reason (optional)" size="40">{% endif %}
   <button name="d" value="approve">Approve</button>
   <button name="d" value="reject">Reject</button>
   {% if allow_escalate %}<button name="d" value="escalate">Escalate</button>{% endif %}
@@ -67,7 +72,8 @@ table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:3px 6px;font-
 {% for p in props %}{% call card(p) %}{{ buttons(p) }}{% endcall %}{% endfor %}
 <h3>Escalated (status: escalate, waiting for a second look)</h3>
 {% for r in escalated %}{% call card(r.proposal, 'esc') %}
- <p>Escalated by {{ r.reviewer }} at {{ r.decided_at }}</p>{{ buttons(r.proposal, False) }}{% endcall %}
+ <p>Escalated by {{ r.reviewer }} at {{ r.decided_at }}. Reason: {{ r.result or '(none recorded; see state/holds.json)' }}
+  <br>Approve is refused until the hold is cleared (python rules.py clear {{ r.proposal_id }} --by NAME).</p>{{ buttons(r.proposal, False) }}{% endcall %}
 {% else %}<p>None.</p>{% endfor %}
 <h3>Needs attention (pending, failed or read-back mismatch; fix by hand, never retried)</h3>
 {% for r in attention %}<div class="p bad"><b>{{ r.decision }}</b> &middot; {{ r.proposal.title if r.proposal else r.proposal_id }}
@@ -134,16 +140,27 @@ def decide():
         prop = next((p for p in open_proposals(con) if p["proposal_id"] == pid), None)
     if prop is None:
         return note(404, f"No open proposal with id {pid!r}. Re-run the pipeline or reload the page.")
+    reason = request.form.get("reason", "").strip()[:2000]
+    if choice == "approve":
+        why = rules.block_reason(con, prop, pid)
+        if why:
+            return note(409, f"Refused. {why} Nothing was written.")
 
     if choice != "approve":
-        if not decisions.claim(con, pid, choice, prop):
+        if not decisions.claim(con, pid, choice, prop, result=reason if choice == "escalate" else ""):
             return note(409, "Someone decided this a moment ago. Nothing done.")
+        if choice == "escalate":
+            rules.add_escalation_hold(pid, prop.get("title", ""), reason, "Chad Simpson", decisions._now_ms())
         export(con)
         return redirect(f"/?msg={choice}d {prop['title']}")
 
     if not writes_enabled():
         return redirect("/?msg=Writes are OFF. Nothing was written or recorded.")
-    if not decisions.claim(con, pid, "pending", prop):      # the lock: before ANY CRM call
+    try:
+        locked = decisions.claim(con, pid, "pending", prop)     # the lock: before ANY CRM call
+    except decisions.Refused as exc:                            # belt and braces: claim re-checks the rules
+        return note(409, f"Refused. {exc} Nothing was written.")
+    if not locked:
         return note(409, "This approval is already running or done. Nothing done.")
     try:
         checks = apply_proposal(make_crm(), prop,

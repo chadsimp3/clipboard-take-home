@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 import decisions  # noqa: E402
+import rules  # noqa: E402
 from apply import StaleDataError, apply_proposal  # noqa: E402
 from fakecrm import FakeCRM  # noqa: E402
 from test_write_path import Env  # noqa: E402
@@ -137,6 +138,7 @@ class RollbackOnRejectOrEscalate(unittest.TestCase):
         p = self.env.by_title("Old Name of Lima")
         self.env.decide(p["proposal_id"], "escalate")
         self.assertIsNone(self.rollback(p["proposal_id"]))
+        rules.clear_hold(p["proposal_id"], "tester")      # an escalated item can only be approved once its hold is cleared
         self.env.decide(p["proposal_id"], "approve")
         self.assertEqual(self.rollback(p["proposal_id"])[0]["before"], {"name": "Old Name of Lima"})
 

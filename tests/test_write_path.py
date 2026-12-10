@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import decisions  # noqa: E402
 import fixtures as fx  # noqa: E402
 import review_app  # noqa: E402
+import rules  # noqa: E402
 from apply import StaleDataError, apply_proposal  # noqa: E402
 from common import CRM, check_write, load_config  # noqa: E402
 from fakecrm import FakeCRM  # noqa: E402
@@ -57,7 +58,8 @@ class Env:
         self.snap = json.loads((d / "crm_latest.json").read_text())
         self.crm = FakeCRM(self.snap)
         self.saved = (review_app.PROPOSALS_PATH, review_app.DB_PATH, review_app.make_crm,
-                      review_app.writes_enabled, review_app.EXPORT_PATH)
+                      review_app.writes_enabled, review_app.EXPORT_PATH, rules.HOLDS_PATH)
+        rules.HOLDS_PATH = d / "state" / "holds.json"     # never the real state/holds.json
         review_app.EXPORT_PATH = d / "state" / "decisions.json"
         review_app.PROPOSALS_PATH = d / "proposals.json"
         review_app.DB_PATH = d / "decisions.db"
@@ -76,7 +78,7 @@ class Env:
 
     def close(self):
         (review_app.PROPOSALS_PATH, review_app.DB_PATH, review_app.make_crm,
-         review_app.writes_enabled, review_app.EXPORT_PATH) = self.saved
+         review_app.writes_enabled, review_app.EXPORT_PATH, rules.HOLDS_PATH) = self.saved
         decisions.close_open_connections()   # Windows: cannot delete a temp folder holding an open sqlite file
         self.tmp.cleanup()
 
@@ -220,13 +222,17 @@ class AppRules(unittest.TestCase):
             self.assertEqual(self.env.decide(p["proposal_id"], d).status_code, 409)
         self.assertEqual(self.env.crm.calls, [])
 
-    def test_escalate_stays_visible_and_can_still_be_approved(self):
+    def test_escalate_stays_visible_and_approve_needs_the_hold_cleared(self):
         p = self.env.by_title("Batavia")
         self.env.decide(p["proposal_id"], "escalate")
         page = self.env.client.get("/").get_data(as_text=True)
         esc = page.split("<h3>Escalated")[1].split("<h3>Needs attention")[0]
         self.assertIn(p["proposal_id"], esc)
         self.assertEqual(self.env.decide(p["proposal_id"], "escalate").status_code, 409)
+        self.assertEqual(self.env.decide(p["proposal_id"], "approve").status_code, 409)   # held: refused
+        self.assertEqual(self.env.row(p["proposal_id"])["decision"], "escalate")
+        self.assertEqual(self.env.crm.calls, [])
+        self.assertTrue(rules.clear_hold(p["proposal_id"], "tester"))
         self.assertEqual(self.env.decide(p["proposal_id"], "approve").status_code, 302)
         self.assertEqual(self.env.row(p["proposal_id"])["decision"], "approve")
 

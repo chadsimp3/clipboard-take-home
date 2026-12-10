@@ -54,6 +54,15 @@ def account_id(path):
     return path.rsplit("/", 1)[1]
 
 
+def inactive_undo(record_id):
+    """Ready-to-run undo for a create: PATCH status to Inactive. The API has no delete, so this is
+    the only undo there is. It is stored in the rollback and NEVER run automatically."""
+    if not record_id:
+        return None
+    return {"method": "PATCH", "path": f"/accounts/{record_id}", "body": {"status": "Inactive"},
+            "record_id": record_id, "note": "Undo of a create: mark Inactive (no delete in the API). Run by hand only."}
+
+
 def rollback_payload(crm, prop, current=None):
     """Pre-write values of exactly the fields this proposal writes, plus each record id.
 
@@ -61,9 +70,10 @@ def rollback_payload(crm, prop, current=None):
       PATCH  {"call": i, "method": "PATCH", "record_id": id, "path": path,
               "existed_before": True, "before": {field: value now}}
       POST   {"call": i, "method": "POST", "record_id": None, "path": "/accounts",
-              "existed_before": False, "before": None}
+              "existed_before": False, "before": None, "undo": None}
              (a created record has no before-state and no id yet; apply_proposal fills record_id
-             in after the POST returns. The API has no delete, so undoing a create is by hand.)
+             and "undo" in after the POST returns. The API has no delete, so "undo" is a ready-to-run
+             PATCH {"status": "Inactive"} on the new record (inactive_undo); it is stored, never run.)
     Only GETs are made here (usually none extra: the stale-data check already read the targets).
     """
     current = dict(current or {})
@@ -71,7 +81,7 @@ def rollback_payload(crm, prop, current=None):
     for i, call in enumerate(prop["api_calls"]):
         if call["method"] == "POST":
             payload.append({"call": i, "method": "POST", "record_id": None, "path": call["path"],
-                            "existed_before": False, "before": None})
+                            "existed_before": False, "before": None, "undo": None})
             continue
         if call["path"] not in current:
             current[call["path"]] = read(crm, call["path"])
@@ -108,6 +118,7 @@ def apply_proposal(crm, prop, save_rollback=None):
             target = f"/accounts/{new_id}"
             if save_rollback:
                 rollback[i]["record_id"] = new_id
+                rollback[i]["undo"] = inactive_undo(new_id)
                 save_rollback(rollback)
         saved = read(crm, target)
         for field, want in body.items():

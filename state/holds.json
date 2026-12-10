@@ -1,0 +1,74 @@
+{
+ "holds": [
+  {
+   "cleared": false,
+   "cleared_at": null,
+   "cleared_by": null,
+   "do_not_delete_keep_active": true,
+   "escalated_at": "2026-12-09T19:06:38-05:00",
+   "escalated_by": "Chad Simpson",
+   "held_account_ids": [
+    "001A34WFSUYHCRBLFT"
+   ],
+   "phone_discrepancy": {
+    "crm": "(419) 353-5019",
+    "website": "(614) 337-1967"
+   },
+   "proposal_id": "89a57054c3fb",
+   "proposal_number": 21,
+   "reason": "ESCALATED by Chad 2026-12-09. REGION PARKED PENDING INTERVIEW (Ohio: Marietta + Tiffin). Instructions: (1) DO NOT DELETE the existing Bellhaven of Marietta account (001A34WFSUYHCRBLFT); mark it inactive instead so AR $3,800 and revenue $51,250 history are preserved and can be carried over to the new account. (2) Phone discrepancy: existing (419) 353-5019 vs website (614) 337-1967.",
+   "region": "Ohio (Marietta + Tiffin)",
+   "region_parked_pending_interview": true,
+   "source": "scratch/escalation_notes.md (copied 2026-12-09)",
+   "title": "Bellhaven of Marietta"
+  },
+  {
+   "cleared": false,
+   "cleared_at": null,
+   "cleared_by": null,
+   "do_not_delete_keep_active": true,
+   "escalated_at": "2026-12-09T19:06:38-05:00",
+   "escalated_by": "Chad Simpson",
+   "held_account_ids": [
+    "001U6RW32TY0WSXZZB"
+   ],
+   "phone_discrepancy": {
+    "crm": "(614) 829-9278",
+    "website": "(260) 589-2589"
+   },
+   "proposal_id": "188353cfdca9",
+   "proposal_number": 22,
+   "reason": "ESCALATED by Chad 2026-12-09. REGION PARKED PENDING INTERVIEW (Ohio: Marietta + Tiffin). Instructions: (1) DO NOT DELETE the existing Bellhaven of Tiffin account (001U6RW32TY0WSXZZB); mark it inactive instead so AR $12,400 and revenue $84,000 history are preserved and can be carried over to the new account. (2) Phone discrepancy: existing (614) 829-9278 vs website (260) 589-2589.",
+   "region": "Ohio (Marietta + Tiffin)",
+   "region_parked_pending_interview": true,
+   "source": "scratch/escalation_notes.md (copied 2026-12-09)",
+   "title": "Bellhaven of Tiffin"
+  },
+  {
+   "cleared": false,
+   "cleared_at": null,
+   "cleared_by": null,
+   "do_not_delete_keep_active": false,
+   "escalated_at": "2026-12-09T19:06:38-05:00",
+   "escalated_by": "Chad Simpson",
+   "held_account_ids": [],
+   "proposal_id": "ada111008039",
+   "proposal_number": 17,
+   "reason": "ESCALATED by Chad 2026-12-09: facility name does not say Bellhaven; a same-name account exists in Colorado Springs; confirm identity before any create.",
+   "region_parked_pending_interview": false,
+   "source": "scratch/escalation_notes.md (copied 2026-12-09)",
+   "title": "Amberly Manor"
+  }
+ ],
+ "order_rules": [
+  {
+   "before": [
+    "21443cf21ac9",
+    "54c4bc066011"
+   ],
+   "description": "#24 85cdbf8e5043 (Kettering survivor) before #23 21443cf21ac9 and #25 54c4bc066011 (its duplicates)",
+   "first": "85cdbf8e5043",
+   "id": "kettering-24-before-23-25"
+  }
+ ]
+}
