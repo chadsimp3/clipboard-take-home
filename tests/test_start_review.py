@@ -41,9 +41,15 @@ def find_bash():
 
 BASH = find_bash()
 
+# Obvious non-secret stand-in. start_review.sh exits unless CLIPBOARD_TOKEN is set or the
+# gitignored token file exists. A fresh checkout has neither, and these dry runs must not
+# read a real token. The value is never printed; the exec line is replaced so the app is not started.
+DRY_RUN_STUB_TOKEN = "dry-run-stub-token"
+
 
 def run(*args, env_writes=None):
     env = {k: v for k, v in os.environ.items() if k not in ("ENABLE_WRITES", "CLIPBOARD_TOKEN")}
+    env["CLIPBOARD_TOKEN"] = DRY_RUN_STUB_TOKEN
     if env_writes is not None:
         env["ENABLE_WRITES"] = env_writes
     p = dry_copy(Path("."))
@@ -82,6 +88,7 @@ class StartReview(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("WRITES: OFF", out)
         self.assertIn("[dry-run] ENABLE_WRITES=unset", out)
+        self.assertNotIn(DRY_RUN_STUB_TOKEN, out)
 
     def test_leftover_env_var_does_not_turn_writes_on(self):
         code, out = run("--no-tests", "--skip-match", env_writes="1")
@@ -89,12 +96,14 @@ class StartReview(unittest.TestCase):
         self.assertIn("WRITES: OFF", out)
         self.assertIn("ignoring it", out)
         self.assertIn("[dry-run] ENABLE_WRITES=unset", out)
+        self.assertNotIn(DRY_RUN_STUB_TOKEN, out)
 
     def test_explicit_flag_turns_writes_on(self):
         code, out = run("--no-tests", "--skip-match", "--enable-writes")
         self.assertEqual(code, 0, out)
         self.assertIn("WRITES: ON", out)
         self.assertIn("[dry-run] ENABLE_WRITES=1", out)
+        self.assertNotIn(DRY_RUN_STUB_TOKEN, out)
 
     def test_unknown_option_is_refused(self):
         code, out = run("--bogus")
